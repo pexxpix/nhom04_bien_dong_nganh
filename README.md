@@ -5,19 +5,18 @@
 
 ## Nguon du lieu
 
-| # | Nguồn | Lấy từ | Định dạng, nơi lưu | Ngày lấy | Quy mô | Giấy phép |
-|---|---|---|---|---|---|---|
-| 1 | Giá giao dịch theo ngày | REST API VNDirect `https://api-finfo.vndirect.com.vn/v4/stock_prices`, phân trang 200 dòng/trang | JSON, mỗi trang một tệp trong `data/raw/gia/` | <ngày tải> | <số tệp> tệp, <số dòng> dòng (HPG: 952 phiên, 5 trang) | <theo trả lời của giảng viên> |
-| 2 | Thông tin doanh nghiệp (ngành, sàn) | <TV2 điền đường dẫn> | CSV, `data/raw/doanh_nghiep/` | <ngày> | <số dòng> | <giấy phép> |
-| — | Danh sách 100 mã (rổ VN100 kỳ tháng 7/2026) | 'https://www.hsx.vn/vi/du-lieu-giao-dich/thong-ke/du-lieu-cuoi-ngay' | Bảng gốc `data/external/vn100_hose_2026-11-10.txt` | 10/11/2026 | 100 mã | Thông tin công bố công khai |
+| | Nguồn 1: giá theo ngày | Nguồn 2: thông tin công ty |
+|---|---|---|
+| Bộ dữ liệu | camnugent, "S&P 500 stock data" | andrewmvd, "S&P 500 Stocks (daily updated)" |
+| Đường dẫn | https://www.kaggle.com/datasets/camnugent/sandp500 | https://www.kaggle.com/datasets/andrewmvd/sp-500-stocks |
+| Tệp | `data/raw/all_stocks_5yr.csv` | `data/raw/sp500_companies.csv` |
+| Giấy phép | CC0 theo khai báo trên Kaggle; dữ liệu gốc từ Yahoo Finance | CC0 theo khai báo trên Kaggle |
+| Ngày tải | 11/16/2026 9:23 PM | 11/14/2026 1:33 AM |
+| Dung lượng | 29580549 byte | 803820 byte |
+| Số dòng dữ liệu | 619.040 | 502 |
+| SHA-256 | 6aea253cd19de60b568143991aaf1fa482456565c389205658d236e595e716cf | 58a4bbd983869c06f22d1ea40fde5f3a921866de685c68cfaf2c8556a2d117f9 |
 
-**Truy vấn API:** `q=code:<MA>~date:gte:2023-01-01~date:lte:2026-10-30`, `sort=date`, `size=200`, `page=1, 2, ...`. Đọc đến khi gặp trang có ít hơn 200 dòng; `totalPages` chỉ có ở trang 1. Gọi với User-Agent `MTH10605-nhom04 (do an hoc tap)`, nghỉ 1 giây giữa hai lần gọi.
-
-**Bộ đệm:** lần chạy đầu, giai đoạn `nap` tải các trang còn thiếu vào `data/raw/gia/` và chỉ tạo tệp mới, không ghi đè. Các lần sau đọc hoàn toàn từ bộ đệm, không cần mạng.
-
-**Danh sách 100 mã:** `data/external/danh_sach_100_ma.csv` được sinh từ bảng gốc bằng ô cuối của `notebooks/1.0-khao-sat-ban-dau.ipynb`. Không sửa tay tệp này.
-
-**Lấy dữ liệu thô:** dữ liệu không có trên GitHub (`data/` nằm trong `.gitignore`). Giải nén thư mục `data/` trong tệp nộp bài vào thư mục gốc của kho.
+Bộ andrewmvd được cập nhật thường xuyên, nên chỉ dùng đúng tệp có băm ở trên. Chỉ lấy tệp `sp500_companies.csv` của bộ này.
 
 ## Cach chay
 <TV4 điền: từ tạo .venv đến python chay.py --giai-doan tat-ca>
