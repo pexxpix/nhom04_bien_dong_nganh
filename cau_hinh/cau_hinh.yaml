@@ -1,0 +1,119 @@
+nhom: "XX"
+thanh_vien: ["MSSV1", "Duong Dang Khoa", "Le Thanh Khanh", "Le Hoai Hau"]
+cau_hoi: "Tu 01/2023 den 10/2026, thi truong chung khoan Viet Nam di qua giai doan phuc hoi sau khung hoang trai
+  phieu doanh nghiep - bat dong san, cu soc thue doi ung cua My (4/2025) va viec FTSE Russell xac nhan nang hang
+  (4/2026). Xet cac co phieu niem yet tren HOSE du thanh khoan: (1) trong tung giai doan, nganh nao co do bien dong
+  loi suat ngay cao nhat va cao gap bao nhieu lan nganh thap nhat; (2) nganh nao giam sau nhat trong cac phien soc
+  thue tu 3/4 den 9/4/2025; (3) sau khi nang hang duoc xac nhan, nganh nao co ty le phien RSI(14) > 70 cao nhat?"
+seed: 20262               # khong co buoc ngau nhien, van ghi theo khuon tom_tat.json
+
+duong_dan:                # tinh tu thu muc goc kho
+  du_lieu: data
+  bang_ghep: data/interim/bang_ghep.parquet
+  bang_sach: data/processed/bang_sach.parquet
+  hinh: ket_qua/hinh
+  bang: ket_qua/bang
+  tom_tat: ket_qua/tom_tat.json
+  nhat_ky: ket_qua/nhat_ky.log
+
+thu_muc_con:              # tinh tu thu muc du lieu truyen vao nap_du_lieu()
+  cafef: raw/cafef/dieu_chinh
+  vndirect: raw/vndirect
+  doanh_nghiep: raw/doanh_nghiep
+
+pham_vi:                  # tap ma phan tich, sinh tu tep CafeF
+  san: HSX                # moi ma co giao dich trong ky tren san nay (nhan trong ten tep CafeF)
+  mau_ma_co_phieu: "[A-Z0-9]{3}"  # ma co phieu: 3 ky tu; bo chung chi quy, ETF, chung quyen
+
+nguon_gia:
+  tu_ngay: "20230101"     # chuoi YYYYMMDD
+  den_ngay: "20261031"
+  uu_tien: [cafef, vndirect]   # trung (ma_ck, ngay): giu nguon dung truoc
+  cafef:                  # tep tai tay, khong goi mang
+    doi_ten: {"<Ticker>": ma_ck, "<DTYYYYMMDD>": ngay, "<Open>": mo, "<High>": cao,
+              "<Low>": thap, "<Close>": dong_dc, "<Volume>": khoi_luong}
+    dinh_dang_ngay: "%Y%m%d"
+    he_so_don_vi: 1       # gia nghin dong
+  vndirect:               # REST API phan trang, co bo dem trong data/raw/vndirect
+    url: https://api-finfo.vndirect.com.vn/v4/stock_prices
+    kich_thuoc_trang: 1000
+    doi_ten: {code: ma_ck, date: ngay, floor: san, adOpen: mo, adHigh: cao, adLow: thap,
+              adClose: dong_dc, nmVolume: khoi_luong, close: dong,
+              ceilingPrice: gia_tran, floorPrice: gia_san}
+    dinh_dang_ngay: "%Y-%m-%d"
+    he_so_don_vi: 1       # doi ve nghin dong; neu API tra 21300 thay vi 21.3 thi dat 0.001
+
+api:                      # dung chung cho HOSE va VNDirect
+  user_agent: "MTH10605-nhomXX (do an hoc tap)"
+  nghi_giua_lan_goi_giay: 1.0
+  so_lan_thu: 3
+  cho_truoc_khi_thu_lai_giay: 5
+
+api_hose:
+  url_goc: https://api.hsx.vn/l/api/v1/1
+  kich_thuoc_trang: 50
+
+nguon_du_lieu:            # chep nguyen vao tom_tat.json
+  - {ten: "gia ngay da dieu chinh CafeF (Upto 3 san, tai 26/11/2026)",
+     loai: "csv trong zip, tai tay tu cafef.vn/du-lieu/du-lieu-download.chn",
+     duong_dan: "data/raw/cafef/dieu_chinh/"}
+  - {ten: "gia ngay VNDirect (doi chieu va lap phien thieu)",
+     loai: "json, REST API phan trang api-finfo.vndirect.com.vn/v4/stock_prices",
+     duong_dan: "data/raw/vndirect/"}
+  - {ten: "danh sach niem yet HOSE theo nhom nganh",
+     loai: "json, REST API phan trang api.hsx.vn",
+     duong_dan: "data/raw/doanh_nghiep/"}
+
+cot_bat_buoc:
+  bang_ghep: [ma_ck, ngay, san, mo, cao, thap, dong_dc, khoi_luong, dong, gia_tran, gia_san,
+              nguon, ngay_tai, ten_cty, nganh, kl_luu_hanh]
+cot_khong_duoc_rong: [ngay, dong_dc]
+
+chuan_hoa_danh_muc:
+  san: {HSX: HOSE, HOSE: HOSE, HNX: HNX, UPCOM: UPCOM, UPCoM: UPCOM}
+  nganh:                  # 11 nhom nganh GICS cua HOSE (nhan tieng Anh) -> ten tieng Viet
+    Financials: Tai chinh
+    Real Estate: Bat dong san
+    Industrials: Cong nghiep
+    Materials: Nguyen vat lieu
+    Consumer Staples: Tieu dung thiet yeu
+    Consumer Discretionary: Tieu dung khong thiet yeu
+    Energy: Nang luong
+    Utilities: Tien ich
+    Information Technology: Cong nghe thong tin
+    Health Care: Y te
+    Communication Services: Dich vu truyen thong
+nhan_chua_phan_loai: "Chua phan loai"
+
+kiem_tra:
+  dung_sai_lech_gia: 0.01       # |gia nguon phu / gia CafeF - 1| tren muc nay: coi la lech
+  khoang_ty_so_don_vi: [0.5, 2.0]   # trung vi ty so ngoai khoang: sai he_so_don_vi
+  nguong_nhay_gia: 0.15         # |loi suat| tren muc nay: chi danh dau
+
+phan_tich:
+  so_phien_nam: 250
+  chu_ky_rsi: 14
+  nguong_rsi: 70
+  so_ma_toi_thieu: 5
+  so_phien_toi_thieu: 100       # trong MOT giai doan: ma it loi suat hon khong tinh do bien dong
+  cua_so_truot: 60
+  ma_loai_tru: []               # phan tich do nhay, vd [SIP]
+  ty_le_phien_co_giao_dich_toi_thieu: 0.9   # trong MOT giai doan: duoi muc nay la kem thanh khoan
+  giai_doan:                    # [ten, tu_ngay, den_ngay], tinh ca hai dau
+    - [hau_khung_hoang_trai_phieu, "2023-01-01", "2025-04-02"]
+    - [soc_thue_doi_ung, "2025-04-03", "2025-04-09"]
+    - [cho_nang_hang, "2025-04-10", "2026-04-07"]
+    - [sau_xac_nhan_nang_hang, "2026-04-08", "2026-10-31"]
+  giai_doan_soc: soc_thue_doi_ung           # qua ngan de tinh do lech chuan: do muc giam tich luy
+  giai_doan_rsi: sau_xac_nhan_nang_hang     # ve (3) cua cau hoi
+  moc_su_kien:                  # duong doc tren hinh H4
+    - ["2025-04-03", "My cong bo thue doi ung"]
+    - ["2026-04-08", "FTSE Russell xac nhan nang hang"]
+    - ["2026-09-21", "Nang hang co hieu luc"]
+
+bieu_do:
+  dpi: 150
+
+ten_tep:
+  bang_tong_hop: b1_tong_hop_theo_nganh.csv
+  bang_theo_giai_doan: b2_tong_hop_theo_giai_doan_nganh.csv
