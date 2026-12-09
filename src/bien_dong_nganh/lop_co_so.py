@@ -1,3 +1,4 @@
+
 """Lop truu tuong va lop ngoai le dung chung cho ca goi."""
 
 from abc import ABC, abstractmethod
