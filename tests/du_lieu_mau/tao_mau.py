@@ -113,7 +113,7 @@ def tao_hose() -> None:
 
 def doc_he_so_vndirect() -> float:
     """He so don vi VNDirect tu cau_hinh.yaml o goc kho; chua co tep thi dung 1."""
-    tep = MAU.parents[1] / "cau_hinh.yaml"
+    tep = MAU.parents[1] / "cau_hinh/cau_hinh.yaml"
     if not tep.exists():
         # shortcut: cau_hinh.yaml (TV3) chua co thi gia mac dinh nghin dong; co roi thi chay lai
         print(f"canh bao: khong thay {tep.as_posix()}, dung he_so_don_vi = 1")
