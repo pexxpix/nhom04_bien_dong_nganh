@@ -66,7 +66,7 @@ nguon_du_lieu:            # chep nguyen vao tom_tat.json
 
 cot_bat_buoc:
   bang_ghep: [ma_ck, ngay, san, mo, cao, thap, dong_dc, khoi_luong, dong, gia_tran, gia_san,
-              nguon, ngay_tai, ten_cty, nganh, kl_luu_hanh]
+              nguon, ten_cty, nganh, kl_luu_hanh]
 cot_khong_duoc_rong: [ngay, dong_dc]
 
 chuan_hoa_danh_muc:
