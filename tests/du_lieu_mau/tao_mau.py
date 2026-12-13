@@ -60,6 +60,8 @@ def tao_cafef() -> None:
 def tao_vndirect(he_so: float) -> None:
     """Bo dem VNDirect: AAA du 10 phien (2 trang), BBB thieu 21/10, khong co CCC.
 
+    Moi tep la nguyen phan hoi cua API (khong boc them ngay tai).
+
     Tham so:
         he_so: nguon_gia.vndirect.he_so_don_vi; gia ghi ra = gia nghin dong / he_so.
     """
@@ -95,7 +97,7 @@ def tao_vndirect(he_so: float) -> None:
                         "currentPage": t + 1, "size": kich_thuoc,
                         "totalElements": len(ban_ghi), "totalPages": so_trang}
             (thu_muc / f"{ma}_trang{t + 1:03d}.json").write_text(
-                json.dumps({"ngay_tai": "2026-11-27", "phan_hoi": phan_hoi}), encoding="utf-8")
+                json.dumps(phan_hoi), encoding="utf-8")
 
 
 def tao_hose() -> None:
