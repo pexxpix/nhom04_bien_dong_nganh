@@ -31,18 +31,6 @@ class ThongKeLamSach:
     @classmethod
     def tu_hai_bang(cls, truoc: pd.DataFrame, sau: pd.DataFrame) -> "ThongKeLamSach":
         """Dem so o hoac so dong da xu ly cho tung loai khuyet tat.
-<<<<<<< HEAD
-        Tham so:
-            truoc: bang truoc lam sach.
-            sau: bang sau lam sach.
-        Tra ve:
-            ThongKeLamSach cua phep lam sach bien truoc thanh sau.
-        Ngoai le:
-            BangRongError: khi lam sach lai truoc khong ra dung so dong cua sau.
-        """
-        # TODO (TV2): tu quyet quy tac dem - xem cuoi muc 10
-        raise NotImplementedError
-=======
 
         Tham so:
             truoc: bang truoc lam sach.
@@ -65,7 +53,6 @@ class ThongKeLamSach:
 
 
 
->>>>>>> 2d19c6dd3d0a40be815a8fd34e0f84d6f66eb516
 class BoLamSach:
     """Chay bon buoc lam sach theo dung thu tu tren mot ban sao cua bang.
     Tham so:
@@ -80,36 +67,6 @@ class BoLamSach:
     def thong_ke(self) -> ThongKeLamSach:
         """Thong ke cua lan chay gan nhat."""
         return self._thong_ke
-<<<<<<< HEAD
-    def chay(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Lam sach bang da ghep, khong sua df truyen vao.
-        Tham so:
-            df: bang do nap_du_lieu tra ve (hoac bang da sach, khi do ket qua khong doi).
-        Tra ve:
-            Bang moi da sach, sap theo ma_ck va ngay, them cot lap_tu_nguon_phu.
-        Ngoai le:
-            BangRongError: khi df rong.
-            ThieuCotError: khi df thieu cot bat buoc.
-            CotToanNaError: khi mot cot khong duoc rong lai toan gia tri thieu.
-            DanhMucLaError: khi co gia tri danh muc chua co trong anh xa.
-            DonViGiaError: khi gia hai nguon lech ca bac don vi.
-        """
-        if df.empty:
-            raise BangRongError("lam sach: bang dau vao rong")
-        kiem_tra_cot(df, self._cfg["cot_bat_buoc"]["bang_ghep"], "lam sach")
-        bang = df.copy()
-        self._thong_ke = ThongKeLamSach()
-        for buoc in (self._doi_kieu, self._chuan_hoa_danh_muc, self._bo_trung,
-                     self._xu_ly_thieu):
-            so_vao = len(bang)
-            bang, dem = buoc(bang)
-            self._thong_ke = self._thong_ke + dem
-            logger.info("%s: vao %d, ra %d, %s", buoc.__name__, so_vao, len(bang),
-                        dem.thanh_dict())
-        self._ghi_kiem_tra_hop_le(bang)
-        return bang.sort_values(["ma_ck", "ngay"]).reset_index(drop=True)
-=======
->>>>>>> 2d19c6dd3d0a40be815a8fd34e0f84d6f66eb516
     def _doi_kieu(self, bang: pd.DataFrame) -> tuple[pd.DataFrame, ThongKeLamSach]:
         chi_tiet: dict[str, int] = {}                     # so o kieu sai theo cot, de ghi log
         bang_tho = not pd.api.types.is_numeric_dtype(bang["dong_dc"])
@@ -269,27 +226,7 @@ class BoLamSach:
                     nhay.assign(ngay=nhay["ngay"].dt.strftime("%Y-%m-%d")).values.tolist()[:10])
         logger.info("phien mat con lai (khong lap duoc, giu nguyen): %d phien o %d ma %s",
                     int(mat.sum()), len(mat), mat.head(10).to_dict())
-<<<<<<< HEAD
-def lam_sach(df: pd.DataFrame) -> pd.DataFrame:
-    """Lam sach bang da ghep.
-    Tham so:
-        df: bang do nap_du_lieu tra ve; khong bi sua.
-    Tra ve:
-        Bang moi da sach.
-    Ngoai le:
-        BangRongError, ThieuCotError, CotToanNaError, DanhMucLaError, DonViGiaError.
-    """
-    return BoLamSach(CauHinh.mac_dinh()).chay(df)
-def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
-    """Dem khuyet tat da xu ly giua bang truoc va sau lam sach.
-    Tham so:
-        truoc: bang truoc lam sach.
-        sau: bang sau lam sach.
-    Tra ve:
-        Tu dien dung 4 khoa gia_tri_thieu, ban_ghi_trung, kieu_sai, danh_muc_chuan_hoa.
-    """
-    return ThongKeLamSach.tu_hai_bang(truoc, sau).thanh_dict()
-=======
+
     def chay(self, df: pd.DataFrame) -> pd.DataFrame:
         """Lam sach bang da ghep, khong sua df truyen vao.
         Tham so:
@@ -317,4 +254,23 @@ def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
                         dem.thanh_dict())
         self._ghi_kiem_tra_hop_le(bang)
         return bang.sort_values(["ma_ck", "ngay"]).reset_index(drop=True)
->>>>>>> 2d19c6dd3d0a40be815a8fd34e0f84d6f66eb516
+def lam_sach(df: pd.DataFrame) -> pd.DataFrame:
+    """Lam sach bang da ghep.
+    Tham so:
+        df: bang do nap_du_lieu tra ve; khong bi sua.
+    Tra ve:
+        Bang moi da sach.
+    Ngoai le:
+        BangRongError, ThieuCotError, CotToanNaError, DanhMucLaError, DonViGiaError.
+    """
+    return BoLamSach(CauHinh.mac_dinh()).chay(df)
+def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
+    """Dem khuyet tat da xu ly giua bang truoc va sau lam sach.
+    Tham so:
+        truoc: bang truoc lam sach.
+        sau: bang sau lam sach.
+    Tra ve:
+        Tu dien dung 4 khoa gia_tri_thieu, ban_ghi_trung, kieu_sai, danh_muc_chuan_hoa.
+    """
+    return ThongKeLamSach.tu_hai_bang(truoc, sau).thanh_dict()
+
