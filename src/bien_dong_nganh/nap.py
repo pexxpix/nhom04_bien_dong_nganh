@@ -7,17 +7,13 @@ import logging
 import re
 import time
 import zipfile
-import sys
 from pathlib import Path
 
 import pandas as pd
 import requests
 
-GOC = Path(__file__).resolve().parents[2]
-if str(GOC) not in sys.path:
-    sys.path.insert(0, str(GOC))
-from src.bien_dong_nganh.cau_hinh import CauHinh
-from src.bien_dong_nganh.lop_co_so import (
+from .cau_hinh import CauHinh
+from .lop_co_so import (
     BangRongError,
     KhoaTrungError,
     NguonDuLieu,
