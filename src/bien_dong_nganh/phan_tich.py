@@ -20,3 +20,27 @@ class LoiSuatNgay(ChiBao):
     def tinh(self, gia: pd.Series) -> pd.Series:
         return gia / gia.shift(1) - 1
 
+
+class Rsi(ChiBao):
+    """RSI theo trung binh truot Wilder (alpha = 1 / chu_ky).
+
+    Tham so:
+        chu_ky: so phien, thuong la 14.
+    """
+
+    def __init__(self, chu_ky: int) -> None:
+        self._chu_ky = chu_ky
+
+    @property
+    def ten_cot(self) -> str:
+        return f"rsi_{self._chu_ky}"
+
+    def _wilder(self, x: pd.Series) -> pd.Series:
+        """Trung binh Wilder: gia tri dau = trung binh cong n phien dau, sau do
+        moi phien giu (n-1)/n gia tri cu va cong 1/n gia tri moi."""
+        n = self._chu_ky
+        hat_giong = x.copy()
+        hat_giong.iloc[:n + 1] = np.nan
+        if len(x) > n:
+            hat_giong.iloc[n] = x.iloc[1:n + 1].mean()  # x.iloc[0] la NaN (diff)
+        return hat_giong.ewm(alpha=1 / n, adjust=False).mean()
