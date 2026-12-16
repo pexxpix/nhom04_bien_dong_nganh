@@ -69,5 +69,32 @@ class DuongTrungBinh(ChiBao):
     def ten_cot(self) -> str:
         return f"sma_{self._chu_ky}"
 
+    def tinh(self, gia: pd.Series) -> pd.Series:
+        return gia.rolling(self._chu_ky).mean()
+
+
+class PhanTichNganh:
+    """Them chi bao theo tung ma, gan giai doan, roi tong hop theo nganh.
+
+    Tham so:
+        df: bang da lam sach.
+        chi_bao: cac chi bao can tinh, phai co LoiSuatNgay.
+        cau_hinh: cung cap giai doan, nguong RSI, nguong thanh khoan, so phien mot nam,
+            so ma va so phien toi thieu.
+    """
+
+    def __init__(self, df: pd.DataFrame, chi_bao: list[ChiBao], cau_hinh: CauHinh) -> None:
+        if df.empty:
+            raise BangRongError("phan tich: bang rong")
+        kiem_tra_cot(df, ["ma_ck", "ngay", "dong_dc", "khoi_luong", "nganh"], "phan tich")
+        self._cfg = cau_hinh
+        self._pt = cau_hinh["phan_tich"]
+        loai_tru = set(self._pt["ma_loai_tru"])
+        self._bang = df[~df["ma_ck"].isin(loai_tru)].sort_values(["ma_ck", "ngay"]).copy()
+        for cb in chi_bao:
+            self._bang[cb.ten_cot] = self._bang.groupby("ma_ck")["dong_dc"].transform(cb.tinh)
+        self._bang["giai_doan"] = self._gan_giai_doan(self._bang["ngay"])
+        logger.info("phan tich: loai tru %s; so dong theo giai doan %s", sorted(loai_tru),
+                    self._bang["giai_doan"].value_counts(dropna=False).to_dict())
 
 
