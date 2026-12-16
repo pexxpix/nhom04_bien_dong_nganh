@@ -154,4 +154,39 @@ class PhanTichNganh:
                     con["ma_ck"].nunique())
         return set(du)
 
+    def _loc_xep_hang(self, giai_doan: str | None) -> pd.DataFrame:
+        """Dong cua giai doan (None: ca ky) thuoc ma du thanh khoan va du so phien trong
+        giai doan do, nganh da phan loai va du so ma."""
+        con = self._trong_giai_doan(giai_doan)
+        con = con[con["ma_ck"].isin(self.ma_thanh_khoan(giai_doan))]
+        so_phien = con.groupby("ma_ck")["loi_suat"].count()
+        ma_du = so_phien[so_phien >= self._pt["so_phien_toi_thieu"]].index
+        con = con[con["ma_ck"].isin(ma_du) & (con["nganh"] != self._cfg["nhan_chua_phan_loai"])]
+        so_ma = con.groupby("nganh")["ma_ck"].nunique()
+        return con[con["nganh"].isin(so_ma[so_ma >= self._pt["so_ma_toi_thieu"]].index)]
 
+    def tong_hop(self, theo: list[str]) -> pd.DataFrame:
+        """Thong ke mo ta loi suat ngay theo cac cot nhom, tren toan bang da lam sach.
+
+        Tham so:
+            theo: danh sach ten cot dung de nhom; co the dung cot giai_doan.
+
+        Tra ve:
+            Moi dong mot nhom: so_phien, trung_binh, trung_vi, do_lech_chuan, phan vi 25/75.
+
+        Ngoai le:
+            ThieuCotError: khi mot cot trong `theo` khong co trong bang.
+        """
+        kiem_tra_cot(self._bang, theo, "tong hop")
+
+        def phan_vi_25(s: pd.Series) -> float:
+            return s.quantile(0.25)
+
+        def phan_vi_75(s: pd.Series) -> float:
+            return s.quantile(0.75)
+
+        nhom = self._bang.groupby(theo)["loi_suat"]
+        # agg co ten: ten doi so -> ten cot ket qua
+        bang = nhom.agg(so_phien="count", trung_binh="mean", trung_vi="median",
+                        do_lech_chuan="std", phan_vi_25=phan_vi_25, phan_vi_75=phan_vi_75)
+        return bang.reset_index()
