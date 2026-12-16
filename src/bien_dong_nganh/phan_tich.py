@@ -69,7 +69,5 @@ class DuongTrungBinh(ChiBao):
     def ten_cot(self) -> str:
         return f"sma_{self._chu_ky}"
 
-    def tinh(self, gia: pd.Series) -> pd.Series:
-        return gia.rolling(self._chu_ky).mean()
 
 
