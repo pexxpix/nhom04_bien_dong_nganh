@@ -131,3 +131,27 @@ class PhanTichNganh:
         if giai_doan is None:
             return self._bang
         return self._bang[self._bang["giai_doan"] == giai_doan]
+
+
+    def ma_thanh_khoan(self, giai_doan: str | None = None) -> set[str]:
+        """Ma co khoi luong khop lenh > 0 o du ty le phien cua giai doan.
+
+        Phien mat (ma khong co dong) va phien khoi luong 0 deu tinh la khong giao dich.
+
+        Tham so:
+            giai_doan: ten giai doan trong cau hinh; None la ca ky.
+
+        Tra ve:
+            Tap ma du thanh khoan.
+        """
+        con = self._trong_giai_doan(giai_doan)
+        so_phien = con["ngay"].nunique()  # lich phien chung cua giai doan
+        co_khop_lenh = con[con["khoi_luong"] > 0]
+        co_gd = co_khop_lenh.groupby("ma_ck")["ngay"].nunique()  # so phien co GD moi ma
+        nguong = self._pt["ty_le_phien_co_giao_dich_toi_thieu"] * so_phien
+        du = co_gd[co_gd >= nguong].index
+        logger.info("giai doan %s: %d/%d ma du thanh khoan", giai_doan, len(du),
+                    con["ma_ck"].nunique())
+        return set(du)
+
+
