@@ -120,3 +120,14 @@ class PhanTichNganh:
                 ket_qua.append(ten)
         return ket_qua
 
+
+    def _gan_giai_doan(self, ngay: pd.Series) -> pd.Series:
+        nhan = pd.Series(pd.NA, index=ngay.index, dtype="string")
+        for ten, tu, den in self._pt["giai_doan"]:
+            nhan[ngay.between(pd.Timestamp(tu), pd.Timestamp(den))] = ten
+        return nhan
+
+    def _trong_giai_doan(self, giai_doan: str | None) -> pd.DataFrame:
+        if giai_doan is None:
+            return self._bang
+        return self._bang[self._bang["giai_doan"] == giai_doan]
