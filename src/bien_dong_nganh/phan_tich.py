@@ -44,3 +44,11 @@ class Rsi(ChiBao):
         if len(x) > n:
             hat_giong.iloc[n] = x.iloc[1:n + 1].mean()  # x.iloc[0] la NaN (diff)
         return hat_giong.ewm(alpha=1 / n, adjust=False).mean()
+
+    def tinh(self, gia: pd.Series) -> pd.Series:
+        delta = gia.diff()
+        tb_tang = self._wilder(delta.clip(lower=0))
+        tb_giam = self._wilder(-delta.clip(upper=0))
+        return 100 - 100 / (1 + tb_tang / tb_giam)
+
+
