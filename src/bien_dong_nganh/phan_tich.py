@@ -228,3 +228,63 @@ class PhanTichNganh:
         """
         cot = {gd: self.bien_dong_theo_nganh(gd) for gd in self.giai_doan_do_bien_dong}
         return pd.DataFrame(cot)
+
+    def giam_khi_soc(self) -> pd.Series:
+        """Loi suat tich luy (%) qua giai doan soc, trung vi cac ma trong nganh, tang dan.
+
+        Moi ma du thanh khoan trong giai doan soc: gia dong cua phien cuoi giai doan /
+        gia dong cua phien cuoi truoc giai doan - 1.
+
+        Tra ve:
+            Chuoi theo nganh; nganh giam sau nhat dung dau.
+        """
+        ten = self._pt["giai_doan_soc"]
+        _, tu, den = next(g for g in self._pt["giai_doan"] if g[0] == ten)
+        b = self._bang[(self._bang["nganh"] != self._cfg["nhan_chua_phan_loai"])
+                       & self._bang["ma_ck"].isin(self.ma_thanh_khoan(ten))]
+        truoc = b[b["ngay"] < pd.Timestamp(tu)].groupby("ma_ck")["dong_dc"].last()
+        cuoi = b[b["ngay"] <= pd.Timestamp(den)].groupby("ma_ck")["dong_dc"].last()
+        nganh = b.groupby("ma_ck")["nganh"].first()
+        theo_ma = pd.DataFrame({"tich_luy": (cuoi / truoc - 1) * 100,
+                                "nganh": nganh}).dropna()
+        so_ma = theo_ma.groupby("nganh").size()
+        nganh_du_ma = so_ma[so_ma >= self._pt["so_ma_toi_thieu"]].index
+        theo_ma = theo_ma[theo_ma["nganh"].isin(nganh_du_ma)]
+        return theo_ma.groupby("nganh")["tich_luy"].median().sort_values()
+
+    def ty_le_qua_mua(self, giai_doan: str | None = None) -> pd.Series:
+        """Phan tram phien co RSI vuot nguong, theo nganh, giam dan.
+
+        Tham so:
+            giai_doan: ten giai doan trong cau hinh; None la ca ky.
+
+        Tra ve:
+            Chuoi theo nganh, don vi %.
+        """
+        cot = f"rsi_{self._pt['chu_ky_rsi']}"
+        bang = self._loc_xep_hang(giai_doan).dropna(subset=[cot])
+        qua_mua = bang[cot] > self._pt["nguong_rsi"]  # True/False tung phien
+        ty_le = qua_mua.groupby(bang["nganh"]).mean() * 100  # mean cua True/False = ty le
+        return ty_le.sort_values(ascending=False)
+
+    def bien_dong_truot(self, cac_nganh: list[str]) -> pd.DataFrame:
+        """Do bien dong truot (%/nam) theo ngay, moi cot mot nganh (trung vi cac ma).
+
+        Tham so:
+            cac_nganh: cac nganh can ve.
+
+        Tra ve:
+            Bang chi so ngay, moi cot mot nganh.
+        """
+        he_so = np.sqrt(self._pt["so_phien_nam"]) * 100
+        cua_so = self._pt["cua_so_truot"]
+        con = self._loc_xep_hang(None)
+        con = con[con["nganh"].isin(cac_nganh)].copy()
+
+        def do_lech_truot(loi_suat_mot_ma: pd.Series) -> pd.Series:
+            return loi_suat_mot_ma.rolling(cua_so).std() * he_so
+
+        con["bd_truot"] = con.groupby("ma_ck")["loi_suat"].transform(do_lech_truot)
+        # dong = ngay, cot = nganh, o = trung vi bd_truot cac ma cua nganh trong ngay do
+        return con.pivot_table(index="ngay", columns="nganh", values="bd_truot",
+                               aggfunc="median")
