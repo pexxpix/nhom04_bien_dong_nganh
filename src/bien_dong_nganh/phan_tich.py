@@ -98,3 +98,25 @@ class PhanTichNganh:
                     self._bang["giai_doan"].value_counts(dropna=False).to_dict())
 
 
+    @classmethod
+    def mac_dinh(cls, df: pd.DataFrame) -> "PhanTichNganh":
+        """Tao voi hai chi bao chuan va cau hinh mac dinh.
+
+        Tham so:
+            df: bang da lam sach.
+
+        Tra ve:
+            PhanTichNganh da tinh loi suat va RSI.
+        """
+        cfg = CauHinh.mac_dinh()
+        return cls(df, [LoiSuatNgay(), Rsi(cfg["phan_tich"]["chu_ky_rsi"])], cfg)
+
+    @property
+    def giai_doan_do_bien_dong(self) -> list[str]:
+        """Ten cac giai doan du dai de tinh do lech chuan (moi giai doan tru giai doan soc)."""
+        ket_qua = []
+        for ten, _tu, _den in self._pt["giai_doan"]:  # moi giai doan la [ten, tu, den]
+            if ten != self._pt["giai_doan_soc"]:
+                ket_qua.append(ten)
+        return ket_qua
+
