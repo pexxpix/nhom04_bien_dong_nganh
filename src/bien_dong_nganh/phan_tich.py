@@ -288,3 +288,36 @@ class PhanTichNganh:
         # dong = ngay, cot = nganh, o = trung vi bd_truot cac ma cua nganh trong ngay do
         return con.pivot_table(index="ngay", columns="nganh", values="bd_truot",
                                aggfunc="median")
+
+    def tra_loi(self) -> dict[str, object]:
+        """Cac con so tra loi ba ve cua cau hoi, dung lam khoa ket_qua trong tom_tat.json.
+
+        Tra ve:
+            Tu dien: 5 khoa cho moi giai doan do bien dong (ve 1), 2 khoa cho giai doan soc
+            (ve 2), 2 khoa cho giai doan RSI (ve 3). Giai doan khong du 2 nganh thi bo qua.
+
+        Ngoai le:
+            BangRongError: khi khong giai doan nao du 2 nganh de so sanh.
+        """
+        kq: dict[str, object] = {}
+        for gd in self.giai_doan_do_bien_dong:
+            bd = self.bien_dong_theo_nganh(gd)
+            if len(bd) < 2:
+                logger.warning("giai doan %s: chi %d nganh du ma, bo qua", gd, len(bd))
+                continue
+            kq.update({f"{gd}_nganh_bien_dong_cao_nhat": str(bd.index[0]),
+                       f"{gd}_bien_dong_cao_nhat_phan_tram_nam": round(float(bd.iloc[0]), 2),
+                       f"{gd}_nganh_bien_dong_thap_nhat": str(bd.index[-1]),
+                       f"{gd}_bien_dong_thap_nhat_phan_tram_nam": round(float(bd.iloc[-1]), 2),
+                       f"{gd}_ty_so_cao_tren_thap": round(float(bd.iloc[0] / bd.iloc[-1]), 2)})
+        if not kq:
+            raise BangRongError("phan tich: khong giai doan nao du 2 nganh de so sanh")
+        soc = self.giam_khi_soc()
+        if len(soc):
+            kq["soc_thue_nganh_giam_sau_nhat"] = str(soc.index[0])
+            kq["soc_thue_muc_giam_tich_luy_phan_tram"] = round(float(soc.iloc[0]), 2)
+        rsi = self.ty_le_qua_mua(self._pt["giai_doan_rsi"])
+        if len(rsi):
+            kq["nang_hang_nganh_qua_mua_nhieu_nhat"] = str(rsi.index[0])
+            kq["nang_hang_ty_le_phien_qua_mua_phan_tram"] = round(float(rsi.iloc[0]), 2)
+        return kq
