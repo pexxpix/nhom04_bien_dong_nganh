@@ -190,3 +190,41 @@ class PhanTichNganh:
         bang = nhom.agg(so_phien="count", trung_binh="mean", trung_vi="median",
                         do_lech_chuan="std", phan_vi_25=phan_vi_25, phan_vi_75=phan_vi_75)
         return bang.reset_index()
+
+
+    def bien_dong_theo_ma(self, giai_doan: str | None = None) -> pd.DataFrame:
+        """Do bien dong nam hoa (%) cua tung ma duoc xep hang, kem nganh.
+
+        Tham so:
+            giai_doan: ten giai doan trong cau hinh; None la ca ky.
+
+        Tra ve:
+            Bang cot nganh, ma_ck, bien_dong_pct_nam.
+        """
+        he_so = np.sqrt(self._pt["so_phien_nam"]) * 100
+        bang = self._loc_xep_hang(giai_doan)
+        do_lech = bang.groupby(["nganh", "ma_ck"])["loi_suat"].std()  # Series, chi so 2 cap
+        nam_hoa = (do_lech * he_so).rename("bien_dong_pct_nam")
+        return nam_hoa.reset_index()  # chi so 2 cap -> 2 cot nganh, ma_ck
+
+    def bien_dong_theo_nganh(self, giai_doan: str | None = None) -> pd.Series:
+        """Trung vi do bien dong cac ma trong nganh, giam dan.
+
+        Tham so:
+            giai_doan: ten giai doan trong cau hinh; None la ca ky.
+
+        Tra ve:
+            Chuoi theo nganh, don vi %/nam.
+        """
+        theo_ma = self.bien_dong_theo_ma(giai_doan)
+        return (theo_ma.groupby("nganh")["bien_dong_pct_nam"].median()
+                .sort_values(ascending=False))
+
+    def bien_dong_theo_giai_doan(self) -> pd.DataFrame:
+        """Bang cheo: moi dong mot nganh, moi cot mot giai doan do bien dong (%/nam).
+
+        Tra ve:
+            Bang; o trong la nganh khong du ma trong giai doan do.
+        """
+        cot = {gd: self.bien_dong_theo_nganh(gd) for gd in self.giai_doan_do_bien_dong}
+        return pd.DataFrame(cot)
