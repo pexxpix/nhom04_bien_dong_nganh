@@ -337,3 +337,18 @@ def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
         ThieuCotError: khi mot ten cot trong `theo` khong co trong df.
     """
     return PhanTichNganh.mac_dinh(df).tong_hop(theo)
+
+
+def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
+    """Tra loi ba ve cua cau hoi phan tich.
+
+    Tham so:
+        df: bang du lieu da lam sach.
+
+    Tra ve:
+        Tu dien cac con so tra loi, dung lam khoa ket_qua cua tom_tat.json.
+
+    Ngoai le:
+        BangRongError: khi khong giai doan nao du 2 nganh de so sanh.
+    """
+    return PhanTichNganh.mac_dinh(df).tra_loi()
