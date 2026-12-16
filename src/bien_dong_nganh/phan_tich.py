@@ -52,3 +52,24 @@ class Rsi(ChiBao):
         return 100 - 100 / (1 + tb_tang / tb_giam)
 
 
+class DuongTrungBinh(ChiBao):
+    """Duong trung binh dong cua n phien gan nhat (SMA); n-1 phien dau la NaN.
+
+    Lop con thu ba cua ChiBao: them chi bao moi chi can viet lop nay, PhanTichNganh
+    khong phai sua (xem test_them_chi_bao_khong_sua_phan_tich).
+
+    Tham so:
+        chu_ky: so phien, vd 20.
+    """
+
+    def __init__(self, chu_ky: int) -> None:
+        self._chu_ky = chu_ky
+
+    @property
+    def ten_cot(self) -> str:
+        return f"sma_{self._chu_ky}"
+
+    def tinh(self, gia: pd.Series) -> pd.Series:
+        return gia.rolling(self._chu_ky).mean()
+
+
