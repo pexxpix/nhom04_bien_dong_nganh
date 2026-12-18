@@ -1,4 +1,3 @@
-
 """Lop truu tuong va lop ngoai le dung chung cho ca goi."""
 
 from abc import ABC, abstractmethod
@@ -7,7 +6,7 @@ from typing import TYPE_CHECKING
 
 import pandas as pd
 
-if TYPE_CHECKING:  
+if TYPE_CHECKING:
     from .cau_hinh import CauHinh
 
 
@@ -81,6 +80,11 @@ class NguonDuLieu(ABC):
         return type(self).__name__
 
     def __repr__(self) -> str:
+        """Ten lop kem duong dan nguon; nhat ky ghi nguon bang %r.
+
+        Tra ve:
+            Chuoi dang NguonGiaCafef(duong_dan='data/raw/cafef/dieu_chinh').
+        """
         return f"{self.ten}(duong_dan='{self._duong_dan.as_posix()}')"
 
     @abstractmethod
@@ -115,36 +119,20 @@ class NguonDuLieu(ABC):
 
 
 class ChiBao(ABC):
-    """Mot chi bao ky thuat tinh tren chuoi gia cua mot ma.
-
-    Lop con chi viet `_tinh`; goi chi bao qua `tinh` de luon duoc kiem do dai.
-    """
+    """Mot chi bao tinh tren chuoi gia dong cua mot ma, da sap theo ngay."""
 
     @property
-    def ten(self) -> str:
-        """Ten cot ket qua, mac dinh la ten lop viet thuong."""
-        return type(self).__name__.lower()
-
-    def __repr__(self) -> str:
-        return f"{type(self).__name__}()"
-
-    def tinh(self, gia: pd.Series) -> pd.Series:
-        """Tinh chi bao cho chuoi gia mot ma, da sap theo ngay.
-
-        Tham so:
-            gia: gia dong cua dieu chinh cua mot ma.
-
-        Tra ve:
-            Chuoi cung do dai va cung chi muc voi `gia`, dat ten `self.ten`.
-
-        Ngoai le:
-            ValueError: khi lop con tra chuoi khac do dai hoac khac chi muc.
-        """
-        ket_qua = self._tinh(gia)
-        if not ket_qua.index.equals(gia.index):
-            raise ValueError(f"{self.ten}: chuoi ket qua khac chi muc chuoi gia")
-        return ket_qua.rename(self.ten)
+    @abstractmethod
+    def ten_cot(self) -> str:
+        """Ten cot ket qua them vao bang."""
 
     @abstractmethod
-    def _tinh(self, gia: pd.Series) -> pd.Series:
-        """Cong thuc rieng cua chi bao; phien dau chua du du lieu tra NaN."""
+    def tinh(self, gia: pd.Series) -> pd.Series:
+        """Tinh chi bao.
+
+        Tham so:
+            gia: gia dong cua dieu chinh cua mot ma, theo thu tu thoi gian.
+
+        Tra ve:
+            Chuoi cung do dai va cung chi so voi gia.
+        """

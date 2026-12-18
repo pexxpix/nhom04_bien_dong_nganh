@@ -1,13 +1,19 @@
-nhom: "XX"
-thanh_vien: ["MSSV1", "Duong Dang Khoa", "Le Thanh Khanh", "Le Hoai Hau"]
-cau_hoi: "Tu 01/2023 den 10/2026, thi truong chung khoan Viet Nam di qua giai doan phuc hoi sau khung hoang trai
-  phieu doanh nghiep - bat dong san, cu soc thue doi ung cua My (4/2025) va viec FTSE Russell xac nhan nang hang
-  (4/2026). Xet cac co phieu niem yet tren HOSE du thanh khoan: (1) trong tung giai doan, nganh nao co do bien dong
-  loi suat ngay cao nhat va cao gap bao nhieu lan nganh thap nhat; (2) nganh nao giam sau nhat trong cac phien soc
-  thue tu 3/4 den 9/4/2025; (3) sau khi nang hang duoc xac nhan, nganh nao co ty le phien RSI(14) > 70 cao nhat?"
-seed: 20262               # khong co buoc ngau nhien, van ghi theo khuon tom_tat.json
+# Cấu hình đồ án nhóm 04: mọi đường dẫn, ngưỡng, danh sách cột, quy tắc chuẩn hoá danh mục và seed.
+# Tệp lưu UTF-8 (không BOM); mọi chỗ đọc tệp này đều mở bằng encoding="utf-8".
+# Tên khoá giữ không dấu vì mã Python đọc theo tên khoá. Giá trị dùng làm nhãn nội bộ trong bảng
+# (tên ngành sau chuẩn hoá, tên giai đoạn, nhan_chua_phan_loai) cũng giữ không dấu; nhãn có dấu
+# để hiển thị trên hình và CSV nằm ở mục nhan_hien_thi.
+nhom: "04"
+thanh_vien: ["24110053 Trần Phúc Tài", "24110028 Lê Thành Khánh", "24110185 Dương Đăng Khoa", "24110158 Lê Hoài Hậu"]
+cau_hoi: >-
+  Từ 01/2023 đến 10/2026, thị trường chứng khoán Việt Nam đi qua giai đoạn phục hồi sau khủng hoảng trái
+  phiếu doanh nghiệp - bất động sản, cú sốc thuế đối ứng của Mỹ (4/2025) và việc FTSE Russell xác nhận nâng hạng
+  (4/2026). Xét các cổ phiếu niêm yết trên HOSE đủ thanh khoản: (1) trong từng giai đoạn, ngành nào có độ biến động
+  lợi suất ngày cao nhất và cao gấp bao nhiêu lần ngành thấp nhất; (2) ngành nào giảm sâu nhất trong các phiên sốc
+  thuế từ 3/4 đến 9/4/2025; (3) sau khi nâng hạng được xác nhận, ngành nào có tỷ lệ phiên RSI(14) > 70 cao nhất?
+seed: 20262 # không có bước ngẫu nhiên, vẫn ghi theo khuôn tom_tat.json
 
-duong_dan:                # tinh tu thu muc goc kho
+duong_dan: # tính từ thư mục gốc kho
   du_lieu: data
   bang_ghep: data/interim/bang_ghep.parquet
   bang_sach: data/processed/bang_sach.parquet
@@ -16,104 +22,220 @@ duong_dan:                # tinh tu thu muc goc kho
   tom_tat: ket_qua/tom_tat.json
   nhat_ky: ket_qua/nhat_ky.log
 
-thu_muc_con:              # tinh tu thu muc du lieu truyen vao nap_du_lieu()
+thu_muc_con: # tính từ thư mục dữ liệu truyền vào nap_du_lieu()
   cafef: raw/cafef/dieu_chinh
   vndirect: raw/vndirect
   doanh_nghiep: raw/doanh_nghiep
 
-pham_vi:                  # tap ma phan tich, sinh tu tep CafeF
-  san: HSX                # moi ma co giao dich trong ky tren san nay (nhan trong ten tep CafeF)
-  mau_ma_co_phieu: "[A-Z0-9]{3}"  # ma co phieu: 3 ky tu; bo chung chi quy, ETF, chung quyen
+pham_vi: # tập mã phân tích, sinh từ tệp CafeF
+  san: HSX # mọi mã có giao dịch trong kỳ trên sàn này (nhãn trong tên tệp CafeF)
+  mau_ma_co_phieu: "[A-Z0-9]{3}" # mã cổ phiếu: 3 ký tự; bỏ chứng chỉ quỹ, ETF, chứng quyền
 
 nguon_gia:
-  tu_ngay: "20230101"     # chuoi YYYYMMDD
+  tu_ngay: "20230101" # chuỗi YYYYMMDD
   den_ngay: "20261031"
-  uu_tien: [cafef, vndirect]   # trung (ma_ck, ngay): giu nguon dung truoc
-  cafef:                  # tep tai tay, khong goi mang
-    doi_ten: {"<Ticker>": ma_ck, "<DTYYYYMMDD>": ngay, "<Open>": mo, "<High>": cao,
-              "<Low>": thap, "<Close>": dong_dc, "<Volume>": khoi_luong}
+  uu_tien: [cafef, vndirect] # trùng (ma_ck, ngay): giữ nguồn đứng trước
+  cafef: # tệp tải tay, không gọi mạng
+    doi_ten:
+      "<Ticker>": ma_ck
+      "<DTYYYYMMDD>": ngay
+      "<Open>": mo
+      "<High>": cao
+      "<Low>": thap
+      "<Close>": dong_dc
+      "<Volume>": khoi_luong
     dinh_dang_ngay: "%Y%m%d"
-    he_so_don_vi: 1       # gia nghin dong
-  vndirect:               # REST API phan trang, co bo dem trong data/raw/vndirect
+    he_so_don_vi: 1 # giá nghìn đồng
+  vndirect: # REST API phân trang, có bộ đệm trong data/raw/vndirect
     url: https://api-finfo.vndirect.com.vn/v4/stock_prices
     kich_thuoc_trang: 1000
-    doi_ten: {code: ma_ck, date: ngay, floor: san, adOpen: mo, adHigh: cao, adLow: thap,
-              adClose: dong_dc, nmVolume: khoi_luong, close: dong,
-              ceilingPrice: gia_tran, floorPrice: gia_san}
+    doi_ten:
+      code: ma_ck
+      date: ngay
+      floor: san
+      adOpen: mo
+      adHigh: cao
+      adLow: thap
+      adClose: dong_dc
+      nmVolume: khoi_luong
+      close: dong
+      ceilingPrice: gia_tran
+      floorPrice: gia_san
     dinh_dang_ngay: "%Y-%m-%d"
-    he_so_don_vi: 1       # doi ve nghin dong; neu API tra 21300 thay vi 21.3 thi dat 0.001
+    he_so_don_vi: 1 # đổi về nghìn đồng; nếu API trả 21300 thay vì 21.3 thì đặt 0.001
 
-api:                      # dung chung cho HOSE va VNDirect
-  user_agent: "MTH10605-nhomXX (do an hoc tap)"
+api: # dùng chung cho HOSE và VNDirect
+  user_agent: "MTH10605-nhom04 (do an hoc tap)" # giữ không dấu: tiêu đề HTTP chỉ nhận ký tự latin-1
+  thoi_gian_cho_toi_da_giay: 30 # một lần gọi quá mức này thì tính là lỗi tạm thời, thử lại
   nghi_giua_lan_goi_giay: 1.0
   so_lan_thu: 3
   cho_truoc_khi_thu_lai_giay: 5
 
 api_hose:
   url_goc: https://api.hsx.vn/l/api/v1/1
-  kich_thuoc_trang: 50
+  kich_thuoc_trang: 50 # số mã mỗi trang khi tải danh sách mã của một ngành
+  kich_thuoc_trang_nganh: 1000 # danh sách nhóm ngành ngắn, tải trọn trong một trang
 
-nguon_du_lieu:            # chep nguyen vao tom_tat.json
-  - {ten: "gia ngay da dieu chinh CafeF (Upto 3 san, tai 26/11/2026)",
-     loai: "csv trong zip, tai tay tu cafef.vn/du-lieu/du-lieu-download.chn",
-     duong_dan: "data/raw/cafef/dieu_chinh/"}
-  - {ten: "gia ngay VNDirect (doi chieu va lap phien thieu)",
-     loai: "json, REST API phan trang api-finfo.vndirect.com.vn/v4/stock_prices",
-     duong_dan: "data/raw/vndirect/"}
-  - {ten: "danh sach niem yet HOSE theo nhom nganh",
-     loai: "json, REST API phan trang api.hsx.vn",
-     duong_dan: "data/raw/doanh_nghiep/"}
+nguon_du_lieu: # chép nguyên vào tom_tat.json
+  - ten: "giá ngày đã điều chỉnh CafeF (Upto 3 sàn, tải 26/11/2026)"
+    loai: "csv trong zip, tải tay từ cafef.vn/du-lieu/du-lieu-download.chn"
+    duong_dan: "data/raw/cafef/dieu_chinh/"
+  - ten: "giá ngày VNDirect (đối chiếu và lấp phiên thiếu)"
+    loai: "json, REST API phân trang api-finfo.vndirect.com.vn/v4/stock_prices"
+    duong_dan: "data/raw/vndirect/"
+  - ten: "danh sách niêm yết HOSE theo nhóm ngành"
+    loai: "json, REST API phân trang api.hsx.vn"
+    duong_dan: "data/raw/doanh_nghiep/"
 
 cot_bat_buoc:
-  bang_ghep: [ma_ck, ngay, san, mo, cao, thap, dong_dc, khoi_luong, dong, gia_tran, gia_san,
-              nguon, ten_cty, nganh, kl_luu_hanh]
+  bang_ghep:
+    [
+      ma_ck,
+      ngay,
+      san,
+      mo,
+      cao,
+      thap,
+      dong_dc,
+      khoi_luong,
+      dong,
+      gia_tran,
+      gia_san,
+      nguon,
+      ten_cty,
+      nganh,
+      kl_luu_hanh,
+    ]
 cot_khong_duoc_rong: [ngay, dong_dc]
 
-chuan_hoa_danh_muc:
+chuan_hoa_danh_muc: # nhãn gốc -> nhãn chuẩn; gặp nhãn không có ở đây thì dừng với DanhMucLaError
   san: {HSX: HOSE, HOSE: HOSE, HNX: HNX, UPCOM: UPCOM, UPCoM: UPCOM}
-  nganh:                  # 11 nhom nganh GICS cua HOSE (nhan tieng Anh) -> ten tieng Viet
+  nganh: # 11 nhóm ngành GICS của HOSE (nhãn tiếng Anh) -> nhãn nội bộ không dấu; tên có dấu ở nhan_hien_thi.nganh
     Financials: Tai chinh
     Real Estate: Bat dong san
     Industrials: Cong nghiep
     Materials: Nguyen vat lieu
-    Conxsumer Staples: Tieu dung thiet yeu
+    Consumer Staples: Tieu dung thiet yeu
     Consumer Discretionary: Tieu dung khong thiet yeu
     Energy: Nang luong
     Utilities: Tien ich
     Information Technology: Cong nghe thong tin
     Health Care: Y te
     Communication Services: Dich vu truyen thong
-nhan_chua_phan_loai: "Chua phan loai"
+nhan_chua_phan_loai: "Chua phan loai" # nhãn nội bộ cho mã không có ngành; hiển thị "Chưa phân loại"
 
 kiem_tra:
-  dung_sai_lech_gia: 0.01       # |gia nguon phu / gia CafeF - 1| tren muc nay: coi la lech
-  khoang_ty_so_don_vi: [0.5, 2.0]   # trung vi ty so ngoai khoang: sai he_so_don_vi
-  nguong_nhay_gia: 0.15         # |loi suat| tren muc nay: chi danh dau
+  dung_sai_lech_gia: 0.01 # |giá nguồn phụ / giá CafeF - 1| trên mức này: coi là lệch
+  khoang_ty_so_don_vi: [0.5, 2.0] # trung vị tỷ số ngoài khoảng: sai he_so_don_vi
+  # |lợi suất| trên mức này: chỉ đánh dấu, danh sách ở BoLamSach.buoc_nhay. Biên độ HOSE ±7%
+  # cộng 0,5% dung sai cho làm tròn giá điều chỉnh; vượt mức là ngày không hưởng quyền,
+  # phiên sau tạm ngừng (nối qua phiên mất) hoặc lỗi giá, cần soát tay.
+  nguong_nhay_gia: 0.075
+  # Giá cao/thấp lệch khỏi giá mở/đóng quá mức này thì log tách riêng là "lệch lớn"; dưới mức
+  # này là sai số làm tròn giá điều chỉnh. Chỉ đánh dấu, không sửa giá.
+  dung_sai_cao_thap: 0.005
 
 phan_tich:
   so_phien_nam: 250
   chu_ky_rsi: 14
   nguong_rsi: 70
   so_ma_toi_thieu: 5
-  so_phien_toi_thieu: 100       # trong MOT giai doan: ma it loi suat hon khong tinh do bien dong
+  so_phien_toi_thieu: 100 # trong MỘT giai đoạn: mã ít lợi suất hơn không tính độ biến động
   cua_so_truot: 60
-  ma_loai_tru: []               # phan tich do nhay, vd [SIP]
-  ty_le_phien_co_giao_dich_toi_thieu: 0.9   # trong MOT giai doan: duoi muc nay la kem thanh khoan
-  giai_doan:                    # [ten, tu_ngay, den_ngay], tinh ca hai dau
+  ma_loai_tru: [] # mã bỏ khỏi phân tích, ví dụ [SIP]
+  ty_le_phien_co_giao_dich_toi_thieu: 0.9 # trong MỘT giai đoạn: dưới mức này là kém thanh khoản
+  bo_loi_suat_qua_phien_mat: true # lợi suất nối hai phiên cách nhau > 1 phiên giao dịch thành NaN khi tính độ lệch chuẩn; false = cách tính cũ
+  giai_doan: # [tên, từ ngày, đến ngày], tính cả hai đầu; tên là nhãn nội bộ không dấu
     - [hau_khung_hoang_trai_phieu, "2023-01-01", "2025-04-02"]
     - [soc_thue_doi_ung, "2025-04-03", "2025-04-09"]
     - [cho_nang_hang, "2025-04-10", "2026-04-07"]
     - [sau_xac_nhan_nang_hang, "2026-04-08", "2026-10-31"]
-  giai_doan_soc: soc_thue_doi_ung           # qua ngan de tinh do lech chuan: do muc giam tich luy
-  giai_doan_rsi: sau_xac_nhan_nang_hang     # ve (3) cua cau hoi
-  moc_su_kien:                  # duong doc tren hinh H4
-    - ["2025-04-03", "My cong bo thue doi ung"]
-    - ["2026-04-08", "FTSE Russell xac nhan nang hang"]
-    - ["2026-09-21", "Nang hang co hieu luc"]
+  giai_doan_soc: soc_thue_doi_ung # quá ngắn để tính độ lệch chuẩn: đo mức giảm tích luỹ
+  giai_doan_rsi: sau_xac_nhan_nang_hang # vế (3) của câu hỏi
+  moc_su_kien: # đường dọc trên hình H4
+    - ["2025-04-03", "Mỹ công bố thuế đối ứng"]
+    - ["2026-04-08", "FTSE Russell xác nhận nâng hạng"]
+    - ["2026-09-21", "Nâng hạng có hiệu lực"]
+
+do_nhay: # mỗi phương án đổi vài khoá của phan_tich rồi trả lời lại câu hỏi
+  loai_tru_SIP: {ma_loai_tru: [SIP]} # SIP có phiên CafeF quên điều chỉnh giá
+  nguong_rsi_80: {nguong_rsi: 80}
+  chu_ky_rsi_21: {chu_ky_rsi: 21}
+  rsi_21_nguong_80: {chu_ky_rsi: 21, nguong_rsi: 80}
+  thanh_khoan_80pct: {ty_le_phien_co_giao_dich_toi_thieu: 0.8}
 
 bieu_do:
-  dpi: 150
-
+  dpi: 200
+  ten_tep: # tên tệp PNG trong ket_qua/hinh
+    h0: h0_ty_le_khuyet_tat.png
+    h1: h1_bien_dong_theo_giai_doan.png
+    h2: h2_giam_khi_soc_thue.png
+    h3: h3_qua_mua_sau_nang_hang.png
+    h4: h4_bien_dong_truot_su_kien.png
+  mau_nganh: # màu đi theo ngành, giống nhau ở mọi hình; ngành không có ở đây là đường ngữ cảnh
+    Nang luong: "#F2A900"
+    Bat dong san: "#0D5BDC"
+    Tien ich: "#009E73"
+nhan_hien_thi: # tên có dấu trên hình và bảng CSV; khoá nội bộ (nganh, giai_doan) giữ không dấu
+  nganh:
+    Tai chinh: Tài chính
+    Bat dong san: Bất động sản
+    Cong nghiep: Công nghiệp
+    Nguyen vat lieu: Nguyên vật liệu
+    Tieu dung thiet yeu: Tiêu dùng thiết yếu
+    Tieu dung khong thiet yeu: Tiêu dùng không thiết yếu
+    Nang luong: Năng lượng
+    Tien ich: Tiện ích
+    Cong nghe thong tin: Công nghệ thông tin
+    Y te: Y tế
+    Dich vu truyen thong: Dịch vụ truyền thông
+    Chua phan loai: Chưa phân loại
+  nganh_viet_tat: # tên ngắn cho ô nhỏ ở hình H3
+    Cong nghe thong tin: CNTT
+  giai_doan:
+    hau_khung_hoang_trai_phieu: Hậu khủng hoảng trái phiếu
+    soc_thue_doi_ung: Sốc thuế đối ứng
+    cho_nang_hang: Chờ nâng hạng
+    sau_xac_nhan_nang_hang: Sau xác nhận nâng hạng
+    ca_ky: Cả kỳ
+  khuyet_tat: # hình H0; khoá "nhom/loai" do BoLamSach.chi_tiet trả về
+    nhom: # thứ tự này là thứ tự màu và thứ tự trên hình
+      kieu_sai: Kiểu dữ liệu sai
+      danh_muc_chuan_hoa: Danh mục chưa chuẩn hoá
+      ban_ghi_trung: Bản ghi trùng
+      gia_tri_thieu: Giá trị thiếu
+      bo_dong: Dòng bị loại ngoài bốn bộ đếm
+    loai:
+      kieu_sai/ngay: "Ngày không ở dạng ISO (số nguyên YYYYMMDD của CafeF)"
+      kieu_sai/kl_luu_hanh: "Số có dấu phẩy hàng nghìn (kl_luu_hanh)"
+      kieu_sai/mo: "Giá mở không phải số"
+      kieu_sai/cao: "Giá cao không phải số"
+      kieu_sai/thap: "Giá thấp không phải số"
+      kieu_sai/dong_dc: "Giá đóng điều chỉnh không phải số"
+      kieu_sai/khoi_luong: "Khối lượng không phải số"
+      danh_muc_chuan_hoa/san: "Nhãn sàn HSX → HOSE"
+      danh_muc_chuan_hoa/nganh: "Nhãn ngành tiếng Anh → tiếng Việt"
+      ban_ghi_trung/hai_nguon: "Cùng (mã, ngày) ở cả CafeF và VNDirect"
+      gia_tri_thieu/lap_tu_nguon_phu: "Phiên CafeF thiếu, lấp từ VNDirect"
+      gia_tri_thieu/nganh: "Mã không có ngành → Chưa phân loại"
+      gia_tri_thieu/thieu_gia_hoac_ngay: "Thiếu giá đóng hoặc ngày hỏng → bỏ dòng"
+      bo_dong/khong_khop_lenh: "VNDirect khối lượng 0 (không khớp lệnh) → bỏ"
+      bo_dong/tu_choi_lap: "VNDirect lệch cơ sở điều chỉnh → từ chối lấp"
+      bo_dong/khoi_luong_rong: "VNDirect khối lượng rỗng → không dùng để lấp"
+    lap_lai: # loại lặp trên mọi dòng của một mã hoặc một nguồn: H0 vẽ ở ô riêng, thang riêng
+      - kieu_sai/ngay
+      - kieu_sai/kl_luu_hanh
+      - danh_muc_chuan_hoa/san
+      - danh_muc_chuan_hoa/nganh
+      - gia_tri_thieu/nganh
+      - ban_ghi_trung/hai_nguon
+    o: # tiêu đề hai ô của H0
+      lap_lai: "Lặp trên mọi dòng của một mã hoặc một nguồn"
+      tung_phien: "Riêng từng phiên"
 ten_tep:
   bang_tong_hop: b1_tong_hop_theo_nganh.csv
   bang_theo_giai_doan: b2_tong_hop_theo_giai_doan_nganh.csv
+  bang_xep_hang: b3_xep_hang_nganh.csv
+  bang_giam_khi_soc: b4_giam_khi_soc_hai_cach.csv
+  bang_do_nhay: b5_do_nhay.csv
+  bang_buoc_nhay: b6_buoc_nhay_gia.csv # danh sach buoc nhay vuot nguong, de soat tay

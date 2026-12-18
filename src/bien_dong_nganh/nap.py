@@ -1,12 +1,12 @@
 """Doc ba nguon du lieu tho (gia CafeF, gia VNDirect, doanh nghiep HOSE) va ghep theo ma_ck."""
 
-import datetime as dt
 import io
 import json
 import logging
 import re
 import time
 import zipfile
+from collections.abc import Iterator
 from pathlib import Path
 
 import pandas as pd
@@ -38,7 +38,6 @@ COT_GIA = [
     "gia_tran",
     "gia_san",
     "nguon",
-    "ngay_tai",
     "tep_nguon",
 ]
 TRUONG_HOSE_GIU = ["code", "name", "outStanding"]  # bo ten nguoi, so dien thoai, dia chi
@@ -57,7 +56,8 @@ def tai_json(url: str, tham_so: dict, api: dict, noi: str) -> dict:
     Tham so:
         url: dia chi API.
         tham_so: tham so truy van.
-        api: muc `api` cua cau_hinh.yaml (user_agent, so_lan_thu, thoi gian cho).
+        api: muc `api` cua cau_hinh.yaml (user_agent, thoi_gian_cho_toi_da_giay, so_lan_thu,
+            cho_truoc_khi_thu_lai_giay).
         noi: mo ta lan goi, dua vao thong bao loi (vd "VNDirect ACB trang 2").
 
     Tra ve:
@@ -73,7 +73,7 @@ def tai_json(url: str, tham_so: dict, api: dict, noi: str) -> dict:
             r = requests.get(
                 url,
                 params=tham_so,
-                timeout=30,
+                timeout=api["thoi_gian_cho_toi_da_giay"],
                 headers={"User-Agent": api["user_agent"]},
             )
         except (requests.Timeout, requests.ConnectionError) as loi:
@@ -135,14 +135,6 @@ class NguonGiaCafef(NguonDuLieu):
         self._tu, self._den = tu_ngay, den_ngay
         self._doi_ten = dict(doi_ten)
 
-    @property
-    def so_tep_nguon(self) -> int:
-        """So tep CSV doc duoc (CSV le va CSV nam trong ZIP)."""
-        dem = 0
-        for _ten, _noi_dung in self._cac_tep():  # bo sinh khong co len(), phai dem
-            dem += 1
-        return dem
-
     @staticmethod
     def thong_tin_tu_ten(ten: str) -> tuple[str, str]:
         """Lay san va ngay du lieu tu ten tep CafeF.
@@ -161,7 +153,7 @@ class NguonGiaCafef(NguonDuLieu):
         return san, f"{nam}-{thang}-{ngay}"
 
     @staticmethod
-    def cac_tep_csv(thu_muc: Path):
+    def cac_tep_csv(thu_muc: Path) -> Iterator[tuple[str, bytes]]:
         """Sinh (ten, noi_dung_bytes) cho moi CSV trong thu muc (ke ca CSV trong ZIP).
 
         Tham so:
@@ -178,9 +170,6 @@ class NguonGiaCafef(NguonDuLieu):
                     for ten in sorted(z.namelist()):
                         if ten.lower().endswith(".csv"):
                             yield f"{tep.name}/{ten}", z.read(ten)
-
-    def _cac_tep(self):
-        return self.cac_tep_csv(self._duong_dan)
 
     @classmethod
     def ma_co_phieu_tren_san(
@@ -205,8 +194,10 @@ class NguonGiaCafef(NguonDuLieu):
             Danh sach ma da sap xep.
 
         Ngoai le:
-            BangRongError: khi khong tim thay ma nao.
+            BangRongError: khi thu muc khong ton tai hoac khong tim thay ma nao.
         """
+        if not Path(thu_muc).is_dir():
+            raise BangRongError(f"khong tim thay thu muc {Path(thu_muc).as_posix()}")
         # dao anh xa: ten chuan -> ten cot goc, vd "ma_ck" -> "<Ticker>"
         goc = {}
         for ten_goc, ten_chuan in doi_ten.items():
@@ -268,15 +259,22 @@ class NguonGiaCafef(NguonDuLieu):
             int((~giu).sum()),
         )
         bang = bang.loc[giu].copy()
-        san, ngay_tai = self.thong_tin_tu_ten(ten)
-        bang["san"] = san
-        bang["ngay_tai"] = ngay_tai
+        bang["san"] = self.thong_tin_tu_ten(ten)[0]
         bang["tep_nguon"] = ten
         bang["nguon"] = "cafef"
         return bang.reindex(columns=COT_GIA)  # them dong, gia_tran, gia_san rong
 
     def doc(self) -> pd.DataFrame:
-        cac_bang = [self._doc_mot_tep(ten, nd) for ten, nd in self._cac_tep()]
+        """Doc moi tep CSV (ke ca trong ZIP), giu ma trong pham vi va phien trong ky.
+
+        Tra ve:
+            Bang cot COT_GIA dang chuoi; dong, gia_tran, gia_san de trong vi CafeF khong co.
+
+        Ngoai le:
+            BangRongError: khi thu muc khong co tep CSV/ZIP nao.
+            ThieuCotError: khi mot tep thieu cot khai trong doi_ten.
+        """
+        cac_bang = [self._doc_mot_tep(ten, nd) for ten, nd in self.cac_tep_csv(self._duong_dan)]
         if not cac_bang:
             raise BangRongError(
                 f"{self._duong_dan.as_posix()}: khong co tep CSV/ZIP nao"
@@ -285,7 +283,6 @@ class NguonGiaCafef(NguonDuLieu):
         logger.info("%r: %d tep, %d dong", self, len(cac_bang), len(bang))
         # moi nguon gia tra cung kieu "string" de noi doc khong phai doan kieu cot rong
         return self._kiem_cot(bang)[COT_GIA].astype("string")
-
 
 
 class NguonGiaVndirect(NguonDuLieu):
@@ -356,11 +353,8 @@ class NguonGiaVndirect(NguonDuLieu):
                         api,
                         f"VNDirect {ma} trang {trang}",
                     )
-                    # giu nguyen phan hoi (khong co du lieu ca nhan), them ngay tai
-                    noi_dung = {
-                        "ngay_tai": dt.date.today().isoformat(),
-                        "phan_hoi": tho,
-                    }
+                    # giu nguyen phan hoi (khong co du lieu ca nhan)
+                    noi_dung = {"phan_hoi": tho}
                     ghi_json_moi(tep, noi_dung)
                     so_moi += 1
                     time.sleep(api["nghi_giua_lan_goi_giay"])
@@ -370,6 +364,15 @@ class NguonGiaVndirect(NguonDuLieu):
         return so_moi
 
     def doc(self) -> pd.DataFrame:
+        """Doc cac trang JSON trong bo dem, giu ma trong pham vi va phien trong ky.
+
+        Tra ve:
+            Bang cot COT_GIA dang chuoi, cung luoc do voi NguonGiaCafef.
+
+        Ngoai le:
+            BangRongError: khi khong co tep trang nao hoac moi trang deu rong.
+            ThieuCotError: khi mot trang thieu truong khai trong doi_ten.
+        """
         cac_tep = sorted(self._duong_dan.glob("*_trang*.json"))
         if not cac_tep:
             raise BangRongError(
@@ -384,7 +387,6 @@ class NguonGiaVndirect(NguonDuLieu):
             bang = pd.DataFrame(dong)
             kiem_tra_cot(bang, list(self._doi_ten), tep.as_posix())
             bang = bang.rename(columns=self._doi_ten)
-            bang["ngay_tai"] = noi_dung["ngay_tai"]
             bang["tep_nguon"] = tep.name
             bang["nguon"] = "vndirect"
             cac_bang.append(bang.reindex(columns=COT_GIA))
@@ -420,7 +422,8 @@ class NguonDoanhNghiepHose(NguonDuLieu):
         """Tai danh sach nganh va cac trang ma cua tung nganh chua co trong bo dem.
 
         Tham so:
-            cau_hinh: dung muc api_hose (url_goc, kich_thuoc_trang) va muc api.
+            cau_hinh: dung muc api_hose (url_goc, kich_thuoc_trang, kich_thuoc_trang_nganh)
+                va muc api.
 
         Tra ve:
             So tep moi tai.
@@ -437,7 +440,7 @@ class NguonDoanhNghiepHose(NguonDuLieu):
                 tep_nganh,
                 tai_json(
                     f"{hose['url_goc']}/sectors",
-                    {"pageIndex": 1, "pageSize": 1000},
+                    {"pageIndex": 1, "pageSize": hose["kich_thuoc_trang_nganh"]},
                     api,
                     "HOSE nhom nganh",
                 ),
@@ -483,6 +486,15 @@ class NguonDoanhNghiepHose(NguonDuLieu):
         return so_moi
 
     def doc(self) -> pd.DataFrame:
+        """Doc cac trang JSON trong bo dem, moi tep mot nganh.
+
+        Tra ve:
+            Bang cot COT_DOANH_NGHIEP, moi dong mot ma.
+
+        Ngoai le:
+            BangRongError: khi khong co tep nganh nao.
+            ThieuCotError: khi bang doc ra thieu cot bat buoc.
+        """
         cac_tep = sorted(self._duong_dan.glob("nganh_*.json"))
         if not cac_tep:
             raise BangRongError(
@@ -517,16 +529,19 @@ class BoNapDuLieu:
         """Tao bo nap tu thu muc du lieu; tap ma, duong dan con va tham so lay tu cau hinh.
 
         Tham so:
-            thu_muc: thu muc du lieu (data/ hoac tests/du_lieu_mau/).
+            thu_muc: thu muc du lieu (data/ hoac tests/du_lieu_mau/); truyen thu muc raw/ ben
+                trong (data/raw/) cung duoc.
             cau_hinh: cung cap thu_muc_con va nguon_gia.
 
         Tra ve:
             BoNapDuLieu voi hai nguon gia (CafeF, VNDirect) va nguon doanh nghiep HOSE.
 
         Ngoai le:
-            BangRongError: khi thu muc CafeF khong co ma co phieu nao cua san trong pham vi.
+            BangRongError: khi khong co thu muc CafeF, hoac thu muc do khong co ma co phieu
+                nao cua san trong pham vi.
         """
         con, gia, pv = cau_hinh["thu_muc_con"], cau_hinh["nguon_gia"], cau_hinh["pham_vi"]
+        thu_muc = cls._thu_muc_goc(Path(thu_muc), con["cafef"])
         tu_ngay, den_ngay = gia["tu_ngay"], gia["den_ngay"]
         danh_sach = NguonGiaCafef.ma_co_phieu_tren_san(
             thu_muc / con["cafef"], pv["san"], pv["mau_ma_co_phieu"],
@@ -538,6 +553,20 @@ class BoNapDuLieu:
                                     tu_ngay, den_ngay, gia["vndirect"]["doi_ten"])
         hose = NguonDoanhNghiepHose(thu_muc / con["doanh_nghiep"])
         return cls([cafef, vndirect], hose)
+
+    @staticmethod
+    def _thu_muc_goc(thu_muc: Path, con_cafef: str) -> Path:
+        """Thu muc ma cac duong dan trong thu_muc_con (vd raw/cafef/dieu_chinh) tinh tu do.
+
+        Nguoi goi truyen data/raw/ thay cho data/ thi data/raw/raw/... khong ton tai, con
+        thu muc cha thi co: dung thu muc cha. Hai truong hop deu khong co thi giu nguyen,
+        de buoc sau bao loi kem duong dan.
+        """
+        if not (thu_muc / con_cafef).is_dir() and (thu_muc.parent / con_cafef).is_dir():
+            logger.info("%s: khong co %s, dung thu muc cha %s", thu_muc.as_posix(), con_cafef,
+                        thu_muc.parent.as_posix())
+            return thu_muc.parent
+        return thu_muc
 
     def cap_nhat_bo_dem(self, cau_hinh: CauHinh) -> dict[str, int]:
         """Bo sung bo dem cua moi nguon; nguon tai tay tra 0.
@@ -568,31 +597,29 @@ class BoNapDuLieu:
             Bang gia (moi nguon gia giu nguyen dong) them cot ten_cty, nganh, kl_luu_hanh.
 
         Ngoai le:
-            KhoaTrungError: khi khoa ben phai khong duy nhat.
+            KhoaTrungError: khi bang doanh nghiep co ma_ck trung (sau khi chuan hoa khoa).
+                Bang niem yet HOSE khong the co ma trung; trung la dau hieu API da doi,
+                nen dung han thay vi tu chon mot dong.
         """
         gia = pd.concat([n.doc() for n in self._nguon_gia], ignore_index=True)
         dn = self._nguon_dn.doc()
         gia["ma_ck"] = self._chuan_hoa_khoa(gia["ma_ck"])
         dn["ma_ck"] = self._chuan_hoa_khoa(dn["ma_ck"])
         logger.info("noi doc gia: %s", gia["nguon"].value_counts().to_dict())
-        trung = dn["ma_ck"].duplicated()
+        trung = dn["ma_ck"].duplicated(keep=False)
         if trung.any():
-            logger.warning(
-                "bang doanh nghiep trung ma %s, giu dong dau",
-                dn.loc[trung, "ma_ck"].tolist(),
+            raise KhoaTrungError(
+                f"bang doanh nghiep trung ma {sorted(dn.loc[trung, 'ma_ck'].unique())}"
             )
-            dn = dn.loc[~trung]
-        try:
-            bang = gia.merge(
-                dn,
-                on="ma_ck",
-                how="left",
-                suffixes=("", "_dn"),
-                validate="many_to_one",
-                indicator=True,
-            )
-        except pd.errors.MergeError as loi:
-            raise KhoaTrungError(f"bang doanh nghiep: {loi}") from loi
+        # validate: chot lai dieu vua kiem, phong khi ai do bo doan kiem o tren
+        bang = gia.merge(
+            dn,
+            on="ma_ck",
+            how="left",
+            suffixes=("", "_dn"),
+            validate="many_to_one",
+            indicator=True,
+        )
         self.ma_khong_khop = sorted(
             bang.loc[bang["_merge"] == "left_only", "ma_ck"].unique()
         )
@@ -606,18 +633,22 @@ class BoNapDuLieu:
         return bang.drop(columns="_merge")
 
 
-def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
+def nap_du_lieu(duong_dan: str | Path, cau_hinh: CauHinh | None = None) -> pd.DataFrame:
     """Doc va ghep cac nguon trong thu muc du lieu.
 
     Tham so:
-        duong_dan: thu muc du lieu; cac thu muc con lay tu muc thu_muc_con cua cau hinh.
+        duong_dan: thu muc du lieu, vd data/ hoac data/raw/; cac thu muc con lay tu muc
+            thu_muc_con cua cau hinh.
+        cau_hinh: cau hinh dang chay; bo trong thi doc tep mac dinh (CauHinh.mac_dinh()).
 
     Tra ve:
         Bang gia hai nguon da ghep thong tin doanh nghiep, chua lam sach, chua bo trung.
 
     Ngoai le:
-        BangRongError: khi khong co tep nguon.
+        BangRongError: khi khong co thu muc hoac tep nguon.
         ThieuCotError: khi mot nguon thieu cot bat buoc.
         KhoaTrungError: khi bang doanh nghiep trung ma.
     """
-    return BoNapDuLieu.tu_thu_muc(Path(duong_dan), CauHinh.mac_dinh()).ghep()
+    if cau_hinh is None:
+        cau_hinh = CauHinh.mac_dinh()
+    return BoNapDuLieu.tu_thu_muc(Path(duong_dan), cau_hinh).ghep()
