@@ -1,22 +1,18 @@
-import sys
 from pathlib import Path
 
 import pandas as pd
 import pytest
 
-GOC = Path(__file__).resolve().parents[1]
-if str(GOC) not in sys.path:
-    sys.path.insert(0, str(GOC))
-from src.bien_dong_nganh.lam_sach import lam_sach, thong_ke_lam_sach
-from src.bien_dong_nganh.nap import nap_du_lieu
-from src.bien_dong_nganh.lop_co_so import (BangRongError, CotToanNaError, DanhMucLaError,
+from bien_dong_nganh import lam_sach, nap_du_lieu, thong_ke_lam_sach
+from bien_dong_nganh.lop_co_so import (BangRongError, CotToanNaError, DanhMucLaError,
                                        DonViGiaError)
 
+MAU = Path(__file__).parent / "du_lieu_mau"
 
 
 @pytest.fixture
 def bang_ghep() -> pd.DataFrame:
-    return nap_du_lieu(GOC / "tests" / "du_lieu_mau")
+    return nap_du_lieu(MAU)
 
 
 def test_lam_sach_bang_mau(bang_ghep):
@@ -97,3 +93,102 @@ def test_lam_sach_nhan_nganh_la_bao_loi(bang_ghep):
     bang.loc[bang.index[0], "nganh"] = "Nganh khong ton tai"
     with pytest.raises(DanhMucLaError, match="Nganh khong ton tai"):
         lam_sach(bang)
+
+
+def test_chi_tiet_cong_lai_bang_bon_bo_dem(bang_ghep):
+    from bien_dong_nganh.cau_hinh import CauHinh
+    from bien_dong_nganh.lam_sach import BoLamSach
+    bo = BoLamSach(CauHinh.mac_dinh())
+    sach = bo.chay(bang_ghep)
+    tong: dict[str, int] = {}
+    for khoa, so in bo.chi_tiet.items():
+        nhom = khoa.split("/")[0]
+        tong[nhom] = tong.get(nhom, 0) + so
+    # moi loai con thuoc dung mot bo dem; "bo_dong" la dong bi loai ngoai bon bo dem
+    for khoa, so in bo.thong_ke.thanh_dict().items():
+        assert tong.get(khoa, 0) == so
+    # so dong bi loai dem du: truoc - sau = trung + bo_dong + thieu gia/ngay
+    bi_loai = (bo.thong_ke["ban_ghi_trung"] + tong.get("bo_dong", 0)
+               + bo.chi_tiet.get("gia_tri_thieu/thieu_gia_hoac_ngay", 0))
+    assert len(bang_ghep) - len(sach) == bi_loai
+
+
+def test_lam_sach_bo_phien_nguon_phu_khoi_luong_rong(bang_ghep):
+    # AAA 23/10 chi co o VNDirect; khoi luong rong thi khong biet co giao dich khong: bo,
+    # khong lap, va dem rieng voi dong khoi luong 0 (NaN > 0 la False, phai viet tuong minh)
+    from bien_dong_nganh.cau_hinh import CauHinh
+    from bien_dong_nganh.lam_sach import BoLamSach
+    bang = bang_ghep.copy()
+    dong = ((bang["ma_ck"] == "AAA") & (bang["nguon"] == "vndirect")
+            & (bang["ngay"] == "2026-10-23"))
+    bang.loc[dong, "khoi_luong"] = pd.NA
+    bo = BoLamSach(CauHinh.mac_dinh())
+    sach = bo.chay(bang)
+    assert not ((sach["ma_ck"] == "AAA") & (sach["ngay"] == "2026-10-23")).any()
+    assert len(sach) == 25
+    assert bo.chi_tiet["bo_dong/khoi_luong_rong"] == 1
+    assert "bo_dong/khong_khop_lenh" not in bo.chi_tiet
+
+
+def test_lam_sach_giu_dong_nguon_chinh_khoi_luong_rong(bang_ghep):
+    # BBB 27/10 CafeF co <Volume> = "abc" -> NaN: dong nguon chinh van giu, gia van dung
+    sach = lam_sach(bang_ghep)
+    bbb = sach[(sach["ma_ck"] == "BBB") & (sach["ngay"] == "2026-10-27")]
+    assert len(bbb) == 1
+    assert bbb["khoi_luong"].isna().all()
+    assert bbb["dong_dc"].tolist() == [53.0]
+
+
+def test_buoc_nhay_chi_gan_co_khong_sua_gia(bang_ghep):
+    from bien_dong_nganh.cau_hinh import CauHinh
+    from bien_dong_nganh.lam_sach import BoLamSach
+    cfg = CauHinh.mac_dinh()
+    bang = bang_ghep.copy()
+    # BBB 21/10 (CafeF): 50 -> 55 = +10% so voi 19/10, noi qua phien mat 20/10;
+    # 21/10 -> 22/10: 55 -> 51,5 = -6,4%, duoi nguong
+    dong = (bang["ma_ck"] == "BBB") & (bang["nguon"] == "cafef") & (bang["ngay"] == "20261021")
+    assert dong.sum() == 1
+    bang.loc[dong, "dong_dc"] = "55"
+    bo = BoLamSach(cfg)
+    sach = bo.chay(bang)
+    nhay = bo.buoc_nhay
+    assert nhay[["ma_ck", "ngay", "ngay_truoc"]].astype(str).values.tolist() == [
+        ["BBB", "2026-10-21", "2026-10-19"]]
+    assert nhay["loi_suat"].iloc[0] == pytest.approx(0.10)
+    assert nhay["so_phien_cach"].iloc[0] == 2
+    assert (nhay["loi_suat"].abs() > cfg["kiem_tra"]["nguong_nhay_gia"]).all()
+    # chi gan co: gia trong bang sach giu nguyen, so dong khong doi
+    gia = sach.loc[(sach["ma_ck"] == "BBB") & (sach["ngay"] == "2026-10-21"), "dong_dc"]
+    assert gia.tolist() == [55.0]
+    assert len(sach) == 26
+    # thuoc tinh tra ban sao
+    nhay["loi_suat"] = 0.0
+    assert bo.buoc_nhay["loi_suat"].iloc[0] == pytest.approx(0.10)
+
+
+def test_buoc_nhay_bang_mau_rong(bang_ghep):
+    from bien_dong_nganh.cau_hinh import CauHinh
+    from bien_dong_nganh.lam_sach import COT_BUOC_NHAY, BoLamSach
+    bo = BoLamSach(CauHinh.mac_dinh())
+    bo.chay(bang_ghep)
+    assert bo.buoc_nhay.empty
+    assert list(bo.buoc_nhay.columns) == COT_BUOC_NHAY
+
+
+def test_lam_sach_dung_cau_hinh_truyen_vao(bang_ghep, tmp_path, monkeypatch):
+    # Truyen cau hinh tuong minh: khong duoc doc tep mac dinh o bat ky dau
+    import yaml
+
+    from bien_dong_nganh.cau_hinh import CauHinh
+    du_lieu = yaml.safe_load((CauHinh.GOC_KHO / "cau_hinh.yaml").read_text(encoding="utf-8"))
+    du_lieu["nhan_chua_phan_loai"] = "Nhan thu"
+    tep = tmp_path / "khac.yaml"
+    tep.write_text(yaml.safe_dump(du_lieu, allow_unicode=True), encoding="utf-8")
+    cfg = CauHinh.tu_tep(tep)
+
+    def cam_goi():
+        raise AssertionError("khong duoc goi CauHinh.mac_dinh() khi da truyen cau hinh")
+    monkeypatch.setattr(CauHinh, "mac_dinh", cam_goi)
+    sach = lam_sach(bang_ghep, cfg)
+    assert set(sach.loc[sach["ma_ck"] == "CCC", "nganh"]) == {"Nhan thu"}
+    assert thong_ke_lam_sach(bang_ghep, sach, cfg)["gia_tri_thieu"] == 13

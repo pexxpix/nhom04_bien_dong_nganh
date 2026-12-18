@@ -1,13 +1,16 @@
+import json
 import shutil
 import zipfile
 from pathlib import Path
 
+import pandas as pd
 import pytest
 import requests
 from bien_dong_nganh import nap_du_lieu
 from bien_dong_nganh import nap as mo_dun_nap
 from bien_dong_nganh.cau_hinh import CauHinh
-from bien_dong_nganh.lop_co_so import TaiDuLieuError, ThieuCotError
+from bien_dong_nganh.lop_co_so import (BangRongError, KhoaTrungError, TaiDuLieuError,
+                                       ThieuCotError)
 from bien_dong_nganh.nap import NguonGiaCafef, NguonGiaVndirect, tai_json
 
 MAU = Path(__file__).parent / "du_lieu_mau"
@@ -20,7 +23,7 @@ def test_nap_du_lieu_doc_du_hai_nguon():
     # VNDirect: AAA 10 phien (2 trang) + BBB 9 phien
     assert len(bang) == 47
     assert bang["nguon"].value_counts().to_dict() == {"cafef": 28, "vndirect": 19}
-    assert {"nganh", "ten_cty", "kl_luu_hanh", "ngay_tai", "dong", "gia_tran"} <= set(
+    assert {"nganh", "ten_cty", "kl_luu_hanh", "dong", "gia_tran"} <= set(
         bang.columns
     )
     assert bang["tep_nguon"].str.contains(".zip/", regex=False).sum() == 28
@@ -51,6 +54,16 @@ def test_nap_du_lieu_ma_khong_khop_van_giu_dong():
     ccc = bang[bang["ma_ck"] == "CCC"]
     assert len(ccc) == 10
     assert ccc["nganh"].isna().all()
+
+
+def test_nap_du_lieu_nhan_thu_muc_raw():
+    # Truyen data/raw/ thay cho data/: ket qua nhu nhau
+    pd.testing.assert_frame_equal(nap_du_lieu(MAU / "raw"), nap_du_lieu(MAU))
+
+
+def test_nap_du_lieu_thu_muc_khong_ton_tai(tmp_path):
+    with pytest.raises(BangRongError, match="khong tim thay thu muc .*raw/cafef/dieu_chinh"):
+        nap_du_lieu(tmp_path / "khong_co")
 
 
 def test_ma_co_phieu_tren_san_bo_ma_rac():
@@ -92,6 +105,7 @@ class PhanHoiGia:
 
 API = {
     "user_agent": "test",
+    "thoi_gian_cho_toi_da_giay": 7,
     "so_lan_thu": 3,
     "cho_truoc_khi_thu_lai_giay": 0,
     "nghi_giua_lan_goi_giay": 0,
@@ -106,6 +120,14 @@ def test_tai_json_thu_lai_khi_loi_tam_thoi(monkeypatch):
     assert phan_hoi == []  # da goi dung hai lan
 
 
+def test_tai_json_thoi_gian_cho_lay_tu_cau_hinh(monkeypatch):
+    tham_so_goi = []
+    monkeypatch.setattr(requests, "get", lambda *a, **k: tham_so_goi.append(k)
+                        or PhanHoiGia(200, {"data": []}))
+    tai_json("http://x", {}, API, "thu")
+    assert tham_so_goi[0]["timeout"] == API["thoi_gian_cho_toi_da_giay"]
+
+
 def test_tai_json_loi_403_khong_thu_lai(monkeypatch):
     so_lan = []
     monkeypatch.setattr(
@@ -114,3 +136,16 @@ def test_tai_json_loi_403_khong_thu_lai(monkeypatch):
     with pytest.raises(TaiDuLieuError, match="403"):
         tai_json("http://x", {}, API, "thu")
     assert len(so_lan) == 1
+
+
+def test_nap_du_lieu_ma_doanh_nghiep_trung_bao_loi(tmp_path):
+    # " aaa" sau khi chuan hoa khoa trung voi "AAA": khong tu chon dong, phai dung han
+    ban_sao = tmp_path / "data"
+    shutil.copytree(MAU, ban_sao)
+    tep = ban_sao / "raw/doanh_nghiep/nganh_138_trang001.json"
+    noi_dung = json.loads(tep.read_text(encoding="utf-8"))
+    noi_dung["list"].append({"code": " aaa", "name": "Cong ty AAA (ban sao)",
+                             "outStanding": "1"})
+    tep.write_text(json.dumps(noi_dung), encoding="utf-8")
+    with pytest.raises(KhoaTrungError, match="AAA"):
+        nap_du_lieu(ban_sao)

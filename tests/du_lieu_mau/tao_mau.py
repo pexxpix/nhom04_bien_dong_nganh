@@ -60,8 +60,6 @@ def tao_cafef() -> None:
 def tao_vndirect(he_so: float) -> None:
     """Bo dem VNDirect: AAA du 10 phien (2 trang), BBB thieu 21/10, khong co CCC.
 
-    Moi tep la nguyen phan hoi cua API (khong boc them ngay tai).
-
     Tham so:
         he_so: nguon_gia.vndirect.he_so_don_vi; gia ghi ra = gia nghin dong / he_so.
     """
@@ -97,7 +95,7 @@ def tao_vndirect(he_so: float) -> None:
                         "currentPage": t + 1, "size": kich_thuoc,
                         "totalElements": len(ban_ghi), "totalPages": so_trang}
             (thu_muc / f"{ma}_trang{t + 1:03d}.json").write_text(
-                json.dumps(phan_hoi), encoding="utf-8")
+                json.dumps({"phan_hoi": phan_hoi}), encoding="utf-8")
 
 
 def tao_hose() -> None:
@@ -115,7 +113,7 @@ def tao_hose() -> None:
 
 def doc_he_so_vndirect() -> float:
     """He so don vi VNDirect tu cau_hinh.yaml o goc kho; chua co tep thi dung 1."""
-    tep = MAU.parents[1] / "cau_hinh/cau_hinh.yaml"
+    tep = MAU.parents[1] / "cau_hinh.yaml"
     if not tep.exists():
         # shortcut: cau_hinh.yaml (TV3) chua co thi gia mac dinh nghin dong; co roi thi chay lai
         print(f"canh bao: khong thay {tep.as_posix()}, dung he_so_don_vi = 1")
@@ -129,5 +127,4 @@ if __name__ == "__main__":
     tao_vndirect(doc_he_so_vndirect())
     tao_hose()
     tong = sum(p.stat().st_size for p in MAU.rglob("*") if p.is_file())
-    print(tao_cafef())
     print(f"da tao tep mau, tong {tong / 1024:.1f} KB")
