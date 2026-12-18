@@ -1,5 +1,21 @@
+# Du lieu tho, trung gian va ket qua dau ra
 data/
-.venv/
-__pycache__/
 ket_qua/
+
+# Moi truong ao Python
+.venv/
+venv/
+
+# Bo dem Python va kiem thu
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.coverage
+
+# Notebook va tep he thong
 .ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+
