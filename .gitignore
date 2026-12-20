@@ -4,3 +4,7 @@
 __pycache__/
 ket_qua/
 .ipynb_checkpoints/
+data/interim/*
+!data/interim/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
