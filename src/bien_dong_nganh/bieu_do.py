@@ -257,6 +257,8 @@ class VeBieuDo(BoVe):
                         textcoords="offset points", ha="center", color=MAU_XAM)
             ax.set_xlim(1.15 * min(soc.min(), 0), 1.15 * max(soc.max(), 0))  # chua cho so
         ax.axvline(0, color=MAU_CHU, linewidth=1.8, zorder=3, clip_on=False)
+        ax.annotate("0%", (0, 1), xycoords=("data", "axes fraction"), xytext=(0, 4),
+                    textcoords="offset points", ha="center", color=MAU_CHU)
         ax.invert_yaxis()
         ax.yaxis.tick_right()  # ten nganh o phia so 0
         ax.set_xticks([])  # so da ghi canh cham

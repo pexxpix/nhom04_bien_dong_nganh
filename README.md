@@ -73,7 +73,7 @@ VNDirect là nguồn thứ hai để đối chiếu từng phiên trùng (359.34
 
 ### Giấy phép và cách dùng
 
-CafeF cho tải miễn phí, không công bố giấy phép dữ liệu và ghi số liệu "có giá trị tham khảo"; VNDirect và HOSE là API công khai, không có điều khoản sử dụng riêng. Nhóm chỉ dùng cho học tập, ghi nguồn đầy đủ, không phân phối lại ngoài bài nộp. Dữ liệu thô không đẩy lên GitHub (`data/` nằm trong `.gitignore`); bài nộp kèm dữ liệu thô này. `data/raw/CACH_LAY_DU_LIEU.md` ghi cách lấy, kích thước và SHA-256 của từng tệp.
+CafeF cho tải miễn phí, không công bố giấy phép dữ liệu và ghi số liệu "có giá trị tham khảo"; VNDirect và HOSE là API công khai, không có điều khoản sử dụng riêng. Nhóm chỉ dùng cho học tập, ghi nguồn đầy đủ, không phân phối lại ngoài bài nộp. `data/raw/` và `data/external/` nằm sẵn trong kho GitHub; `data/interim/` và `data/processed/` hiện cũng có trong kho, dù `chay.py` sinh lại được. `data/raw/CACH_LAY_DU_LIEU.md` ghi cách lấy, kích thước và SHA-256 của từng tệp.
 
 ### Kiểm dữ liệu giống nhau trên mọi máy
 
@@ -96,7 +96,7 @@ Ba mã in ra phải trùng bảng "Tổng quan ba nguồn" (không phân biệt 
 
 ## Cach chay
 
-Máy chưa từng có kho cũng chỉ cần chép lần lượt các lệnh dưới đây.
+Máy chưa từng có kho cũng chỉ cần chép lần lượt các lệnh dưới đây. Kho để private, nên `git clone` cần tài khoản GitHub đã được mời vào kho.
 
 ### 1. Chuẩn bị môi trường
 
@@ -112,7 +112,7 @@ pip install -r requirements.txt
 
 ### 2. Dữ liệu thô
 
-`data/raw/` và `data/external/` nằm sẵn trong kho (giảng viên cho đưa lên GitHub ngày 18/12/2026), nên `git clone` ở trên là đã đủ dữ liệu, không cần mạng. `data/interim/` và `data/processed/` vẫn bị `.gitignore` vì `chay.py` sinh ra. `.gitattributes` đánh dấu `data/raw/` và `data/external/` là `-text` để Git không đổi ký tự xuống dòng khi checkout trên Windows, nhờ vậy SHA-256 không đổi.
+`data/raw/` và `data/external/` nằm sẵn trong kho (giảng viên cho đưa lên GitHub ngày 18/12/2026), nên `git clone` ở trên là đã đủ dữ liệu, không cần mạng. `data/interim/` và `data/processed/` hiện cũng có trong kho; chạy `chay.py` thì hai thư mục này được sinh lại. `.gitattributes` đánh dấu `data/raw/` và `data/external/` là `-text` để Git không đổi ký tự xuống dòng khi checkout trên Windows, nhờ vậy SHA-256 không đổi.
 
 | Phần | Nằm ở | Nguồn |
 |---|---|---|
@@ -155,9 +155,9 @@ nhom04_bien_dong_nganh/
 |   |   |-- cafef/dieu_chinh/CafeF.SolieuGD.Upto26112026.zip   (tải tay)
 |   |   |-- vndirect/<MA>_trang<NNN>.json                       (bộ đệm API, 434 tệp)
 |   |   `-- doanh_nghiep/nhom_nganh.json, nganh_<id>_trang<NNN>.json   (bộ đệm API, 17 tệp)
-|   |-- external/                  (không dùng; có trên GitHub)
-|   |-- interim/bang_ghep.parquet   (sinh từ mã, bước nap; không lên GitHub)
-|   `-- processed/bang_sach.parquet (sinh từ mã, bước lam-sach; không lên GitHub)
+|   |-- external/.gitkeep          (không dùng; .gitkeep giữ thư mục trên GitHub)
+|   |-- interim/bang_ghep.parquet   (sinh từ mã, bước nap)
+|   `-- processed/bang_sach.parquet (sinh từ mã, bước lam-sach)
 |-- src/bien_dong_nganh/
 |   |-- __init__.py  cau_hinh.py  lop_co_so.py  nap.py  lam_sach.py  phan_tich.py  bieu_do.py
 |-- tests/
@@ -173,8 +173,7 @@ nhom04_bien_dong_nganh/
 |   |-- tom_tat.json
 |   `-- nhat_ky.log
 `-- tai_lieu/
-    |-- BAO_CAO.pdf  SLIDE.pdf  tu_dien_du_lieu.md
-    `-- BAO_CAO.md  BAO_CAO.tex
+    `-- BAO_CAO.pdf  SLIDE.pdf  tu_dien_du_lieu.md
 ```
 
 Tệp ngoài cây bắt buộc và lý do:
@@ -182,7 +181,6 @@ Tệp ngoài cây bắt buộc và lý do:
 - `pytest.ini`: để pytest tìm thấy gói trong `src/` mà không cần cài gói.
 - `tests/conftest.py`: dữ liệu giả 10 mã và cấu hình tạm dùng chung cho test phân tích và biểu đồ.
 - `tests/test_chay.py`: kiểm mã thoát của `chay.py`.
-- `tai_lieu/BAO_CAO.md`, `tai_lieu/BAO_CAO.tex`: bản Markdown và bản LaTeX của báo cáo.
 
 ## Danh sach lop
 
@@ -228,7 +226,7 @@ Thiết kế: `BoNapDuLieu` chứa các `NguonDuLieu` và `PhanTichNganh` chứa
 | Bước nhảy giá: \|lợi suất `dong_dc`\| > 7,5% (`kiem_tra.nguong_nhay_gia`) | Chỉ gắn cờ, không sửa giá; danh sách đầy đủ (mã, ngày, phiên trước, lợi suất, số phiên cách) ở `BoLamSach.buoc_nhay` để soát tay | Ngưỡng = biên độ HOSE ±7% cộng 0,5% dung sai làm tròn giá điều chỉnh, nên mọi phiên vượt biên độ đều lọt vào danh sách: ngày giao dịch không hưởng quyền, phiên sau tạm ngừng, hoặc lỗi giá. Cách khác: ngưỡng 15% cũ lỏng gấp đôi biên độ, bỏ sót 832 trong 954 bước nhảy; tự sửa giá thì phải đoán nguyên nhân từng ca |
 | Giá cao thấp hơn mở/đóng, hoặc giá thấp cao hơn mở/đóng | Chỉ gắn cờ trong log, không sửa | Phân tích chỉ dùng `dong_dc`, nên không ảnh hưởng kết quả. Cách khác: kẹp cao/thấp theo mở/đóng là sửa giá nguồn mà không có căn cứ |
 
-Thiếu xử lý theo từng cột, không dùng một lệnh `dropna()` chung: `dong`, `gia_tran`, `gia_san` trống ở mọi dòng CafeF vì nguồn không có, `dropna()` sẽ xoá gần hết bảng (xem Phụ lục B báo cáo).
+Thiếu xử lý theo từng cột, không dùng một lệnh `dropna()` chung: `dong`, `gia_tran`, `gia_san` trống ở mọi dòng CafeF vì nguồn không có, `dropna()` sẽ xoá gần hết bảng (xem mục 3.4 báo cáo).
 
 Các bước chạy theo thứ tự: đổi kiểu, chuẩn hoá danh mục, bỏ trùng và lấp phiên, cuối cùng là xử lý thiếu. Nếu bỏ trùng trước khi đổi kiểu thì hai dạng ngày không được nhận là cùng một ngày.
 
@@ -255,7 +253,7 @@ Giá cao/thấp lệch khỏi giá mở/đóng ở 46.245 dòng (358 mã), toàn
 
 ## Ket qua chinh
 
-Lần chạy cuối: 18/12/2026, `so_dong_tho` = 757.789, `so_dong_sach` = 360.196 (434 mã, 952 phiên từ 03/01/2023 đến 30/10/2026). Mọi số dưới đây chép từ `ket_qua/tom_tat.json`.
+Lần chạy cuối: 19/12/2026, `so_dong_tho` = 757.789, `so_dong_sach` = 360.196 (434 mã, 952 phiên từ 03/01/2023 đến 30/10/2026). Số dưới đây chép từ `ket_qua/tom_tat.json` và `ket_qua/bang/`; riêng các số khi loại từng mã (ASP, PVP, DHM, CMG, DGW, ELC) là tính thêm trên bảng sạch.
 
 ### Vế (1): độ biến động theo ngành, từng giai đoạn
 
@@ -273,7 +271,7 @@ Ngành giảm sâu nhất: Công nghệ thông tin (lợi suất tích luỹ −
 
 ### Vế (3): quá mua sau khi nâng hạng được xác nhận
 
-Ngành có tỷ lệ phiên RSI(14) > 70 cao nhất: Năng lượng (7,33% số phiên), gần gấp đôi ngành thứ hai Nguyên vật liệu (3,72%).
+Ngành có tỷ lệ phiên RSI(14) > 70 cao nhất: Năng lượng (7,33% số phiên), đứng sau là Nguyên vật liệu (3,72%). Khoảng cách này phần lớn do mã ASP, chiếm 54 trong 104 phiên quá mua của ngành. Loại ASP (khoá `phan_tich.ma_loai_tru`) thì Năng lượng còn 3,92%, vẫn đứng đầu nhưng sát Nguyên vật liệu; loại thêm PVP thì còn 2,47% và Nguyên vật liệu lên đầu.
 
 ### Hình và bảng
 
@@ -286,9 +284,9 @@ Ngành có tỷ lệ phiên RSI(14) > 70 cao nhất: Năng lượng (7,33% số 
 
 Thống kê mô tả, không nhân quả. Giai đoạn sốc chỉ 4 phiên; giai đoạn sau nâng hạng 142 phiên. Số mã đủ thanh khoản mỗi ngành dao động từ 5 (Công nghệ thông tin) đến 85 (Công nghiệp); Công nghệ thông tin không đủ 5 mã trong giai đoạn sau nâng hạng, Dịch vụ truyền thông (3 mã) không đủ ở giai đoạn nào, nên không được xếp hạng ở những chỗ đó. Ngành lấy theo phân loại HOSE hiện tại, không có lịch sử đổi ngành. Có sai lệch sống sót: ngành lấy từ danh sách niêm yết HOSE hiện tại, nên 28 mã đã huỷ niêm yết hoặc chuyển sàn trong 2023–2026 không có ngành, bị gán "Chua phan loai" và không vào xếp hạng ngành; mã huỷ niêm yết mà tệp CafeF Upto không còn giữ (nếu có) thì không có trong bảng. Mã rời sàn thường là mã yếu, nên độ biến động và mức giảm khi sốc của ngành có thể bị ước lượng thấp.
 
-Vế (2) phụ thuộc vào cách tính: theo trung vị thì Công nghệ thông tin giảm sâu nhất (−24,07%, 5 mã), theo vốn hoá thì ngành này chỉ giảm 14,77% vì FPT chiếm 90,2% vốn hoá và giảm 13,69%; khi đó Năng lượng giảm sâu nhất (−23,91%). Vốn hoá dùng số cổ phiếu ngày 27/11/2026, không phải của tháng 4/2025, nên chỉ để đối chiếu.
+Vế (2) phụ thuộc vào cách tính: theo trung vị thì Công nghệ thông tin giảm sâu nhất (−24,07%, 5 mã), theo vốn hoá thì ngành này chỉ giảm 14,77% vì FPT chiếm 90,2% vốn hoá và giảm 13,69%; khi đó Năng lượng giảm sâu nhất (−23,91%). Trung vị của 5 mã cũng dễ đổi theo từng mã: bỏ CMG, DGW hoặc ELC rồi tính trên bốn mã còn lại thì Công nghệ thông tin giảm khoảng 22%, và Bất động sản (−23,40%) thành ngành giảm sâu nhất. Vốn hoá dùng số cổ phiếu ngày 27/11/2026, không phải của tháng 4/2025, nên chỉ để đối chiếu.
 
-Độ nhạy (`ket_qua/bang/b5_do_nhay.csv`, năm phương án ở mục `do_nhay` của `cau_hinh.yaml`): ngành đứng đầu và đứng cuối ở vế (1), (2) không đổi ở mọi phương án. Ở vế (3), nâng ngưỡng RSI lên 80 (1,41%) hoặc đổi chu kỳ sang 21 (5,01%) thì Năng lượng vẫn đứng đầu; đổi cả hai cùng lúc thì Nguyên vật liệu (0,43%) vượt Năng lượng (0,28%), nhưng số phiên quá mua khi đó quá ít để xếp hạng chắc chắn. Ngưỡng thanh khoản 80% làm tỷ số cao/thấp sau nâng hạng giảm từ 2,21 xuống 2,08.
+Độ nhạy (`ket_qua/bang/b5_do_nhay.csv`, năm phương án ở mục `do_nhay` của `cau_hinh.yaml`): ngành đứng đầu và đứng cuối ở vế (1), (2) không đổi ở mọi phương án. Ở vế (3), nâng ngưỡng RSI lên 80 (1,41%) hoặc đổi chu kỳ sang 21 (5,01%) thì Năng lượng vẫn đứng đầu; đổi cả hai cùng lúc thì Nguyên vật liệu (0,43%) vượt Năng lượng (0,28%). Lần đổi chỗ này do giá lỗi của mã DHM: CafeF ghi 2,40 ngày 27/05/2026 rồi 6,45 ngày 28/05/2026 (+169%), còn VNDirect ghi 6,45 ở cả hai phiên. DHM chiếm 21 trong 26 phiên quá mua của Nguyên vật liệu ở phương án này; loại DHM thì ngành còn 0,08% và Năng lượng vẫn đứng đầu. Ngưỡng thanh khoản 80% làm tỷ số cao/thấp sau nâng hạng giảm từ 2,21 xuống 2,08.
 
 ## Moi truong
 
@@ -296,8 +294,8 @@ Vế (2) phụ thuộc vào cách tính: theo trung vị thì Công nghệ thôn
 |---|---|
 | Python | 3.12.10 |
 | Hệ điều hành đã chạy thử | Windows 11 Home 64-bit |
-| Dựng lại từ `requirements.txt` (thư mục chép mới, `.venv` mới, chặn mạng khi chạy) | 16/12/2026, trên cùng máy: mọi test qua, `tat-ca` thoát mã 0, bảng và hình trùng từng byte với `ket_qua/` của nhóm |
-| Thư viện | Ghim phiên bản trong `requirements.txt`: pandas 3.1.1, numpy 2.5.4, pyarrow 26.0.1, PyYAML 6.0.4, requests 2.34.2, matplotlib 3.11.2, pytest 9.2.0; ipykernel 7.4.0 để chạy notebook |
-| Kiểm thử | `pytest -q`: 82 test qua (kể cả một test chạy đủ bốn bước và ghi `tom_tat.json` trên dữ liệu mẫu), dưới một phút, không cần mạng, không cần `data/` |
+| Dựng lại từ `requirements.txt` (thư mục chép mới, `.venv` mới, chặn mạng khi chạy) | 19/12/2026, trên cùng máy: mọi test qua, `tat-ca` thoát mã 0, bảng và hình trùng từng byte với `ket_qua/` của nhóm |
+| Thư viện | `requirements.txt` là kết quả `pip freeze` trong `.venv` sạch, ghim đủ 47 gói gồm cả phụ thuộc gián tiếp (pillow, contourpy, fonttools, urllib3, certifi, python-dateutil...). Tám thư viện trực tiếp: pandas 3.1.1, numpy 2.5.4, pyarrow 26.0.1, PyYAML 6.0.4, requests 2.34.2, matplotlib 3.11.2, pytest 9.2.0; ipykernel 7.4.0 chỉ để chạy notebook, không được import trong `src/` hay `chay.py` |
+| Kiểm thử | `pytest -q`: 83 test qua (kể cả một test chạy đủ bốn bước và ghi `tom_tat.json` trên dữ liệu mẫu), dưới một phút, không cần mạng, không cần `data/` |
 | Thời gian `--giai-doan tat-ca` | Khoảng 30 giây khi máy rảnh; đo ngày 18/12/2026 lúc máy đang chạy nhiều chương trình khác thì dưới 2 phút (giới hạn của đề là 5 phút). Số giây của lần chạy cuối ghi ở khoá `thoi_gian_chay_giay` trong `tom_tat.json` |
 | Mạng | Không cần khi bộ đệm API và tệp CafeF đã có trong `data/raw/` |

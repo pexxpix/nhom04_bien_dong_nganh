@@ -1,6 +1,6 @@
 # Từ điển dữ liệu
 
-Số liệu theo lần chạy cuối 18/12/2026 (`ket_qua/tom_tat.json`, `ket_qua/bang/`).
+Số liệu theo lần chạy cuối 19/12/2026 (`ket_qua/tom_tat.json`, `ket_qua/bang/`).
 
 ## 1. Bảng sạch `data/processed/bang_sach.parquet`
 
@@ -10,7 +10,7 @@ Số liệu theo lần chạy cuối 18/12/2026 (`ket_qua/tom_tat.json`, `ket_qu
 |---|---|---|---|---|
 | `ma_ck` | string | 3 ký tự chữ hoặc số, vd `FPT` | Mã chứng khoán | CafeF `<Ticker>`, VNDirect `code` |
 | `ngay` | datetime64 | 2023-01-03 … 2026-10-30 | Ngày phiên giao dịch | CafeF `<DTYYYYMMDD>` (`%Y%m%d`), VNDirect `date` (`%Y-%m-%d`) |
-| `san` | string | `HOSE` (347.954 dòng), `UPCOM` (12.242 dòng) | Sàn của phiên, đã chuẩn hoá (`HSX` → `HOSE`); `UPCOM` là phiên của mã HSX sau khi chuyển sang UPCoM | tên tệp CafeF, VNDirect `floor` |
+| `san` | string | `HOSE` (347.954 dòng), `UPCOM` (12.242 dòng) | Sàn của phiên, đã chuẩn hoá (`HSX` → `HOSE`); `UPCOM` là phiên trên UPCoM của các mã từng chuyển sàn: 6.772 dòng của 17 mã trước khi lên HOSE, 5.470 dòng của 14 mã sau khi rời HOSE | tên tệp CafeF, VNDirect `floor` |
 | `mo` | float64 | nghìn đồng | Giá mở cửa đã điều chỉnh | CafeF `<Open>`, VNDirect `adOpen` |
 | `cao` | float64 | nghìn đồng | Giá cao nhất đã điều chỉnh | CafeF `<High>`, VNDirect `adHigh` |
 | `thap` | float64 | nghìn đồng | Giá thấp nhất đã điều chỉnh | CafeF `<Low>`, VNDirect `adLow` |

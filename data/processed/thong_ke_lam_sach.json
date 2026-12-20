@@ -1,0 +1,21 @@
+{
+  "so_dong_tho": 757789,
+  "so_dong_sach": 360196,
+  "thong_ke_lam_sach": {
+    "gia_tri_thieu": 14362,
+    "ban_ghi_trung": 359340,
+    "kieu_sai": 1081121,
+    "danh_muc_chuan_hoa": 1069326
+  },
+  "chi_tiet": {
+    "kieu_sai/kl_luu_hanh": 721781,
+    "kieu_sai/ngay": 359340,
+    "danh_muc_chuan_hoa/san": 347545,
+    "danh_muc_chuan_hoa/nganh": 721781,
+    "ban_ghi_trung/hai_nguon": 359340,
+    "gia_tri_thieu/lap_tu_nguon_phu": 856,
+    "bo_dong/tu_choi_lap": 6236,
+    "bo_dong/khong_khop_lenh": 32017,
+    "gia_tri_thieu/nganh": 13506
+  }
+}

@@ -70,6 +70,7 @@ def test_ve_bieu_do_h2_theo_du_lieu_va_cau_hinh(bang_sach, tmp_path, bat_hinh, d
     assert [doan[1][0] for doan in vach.get_segments()] == pytest.approx(list(soc))
     assert ax.lines[0].get_xdata()[0] == pytest.approx(soc.median())
     assert any("trung vị 2 ngành" in chu.get_text() for chu in ax.texts)
+    assert [chu.xy[0] for chu in ax.texts if chu.get_text() == "0%"] == [0]
     assert "03/04/2025–08/05/2025" in ax.get_xlabel()
     h2 = bat_hinh["h2_giam_khi_soc_thue.png"]
     assert h2.get_suptitle() == "Lợi suất tích lũy 03/04/2025-08/05/2025"

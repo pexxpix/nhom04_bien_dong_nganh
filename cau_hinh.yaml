@@ -102,6 +102,7 @@ cot_bat_buoc:
       gia_tran,
       gia_san,
       nguon,
+      tep_nguon,
       ten_cty,
       nganh,
       kl_luu_hanh,

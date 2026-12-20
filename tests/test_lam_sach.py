@@ -5,7 +5,7 @@ import pytest
 
 from bien_dong_nganh import lam_sach, nap_du_lieu, thong_ke_lam_sach
 from bien_dong_nganh.lop_co_so import (BangRongError, CotToanNaError, DanhMucLaError,
-                                       DonViGiaError)
+                                       DonViGiaError, ThieuCotError)
 
 MAU = Path(__file__).parent / "du_lieu_mau"
 
@@ -39,6 +39,11 @@ def test_lam_sach_lap_phien_tu_nguon_phu(bang_ghep):
 def test_lam_sach_bang_rong(bang_ghep):
     with pytest.raises(BangRongError):
         lam_sach(bang_ghep.iloc[0:0])
+
+
+def test_lam_sach_thieu_cot_bat_buoc(bang_ghep):
+    with pytest.raises(ThieuCotError, match="tep_nguon"):
+        lam_sach(bang_ghep.drop(columns="tep_nguon"))
 
 
 def test_lam_sach_cot_toan_gia_tri_thieu(bang_ghep):
