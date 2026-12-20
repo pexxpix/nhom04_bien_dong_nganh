@@ -19,15 +19,6 @@ COT_BUOC_NHAY = ["ma_ck", "ngay", "ngay_truoc", "dong_dc_truoc", "dong_dc", "loi
                  "so_phien_cach", "nguon", "lap_tu_nguon_phu"]
 
 
-def _cau_hinh_hoac_mac_dinh(cau_hinh: CauHinh | None) -> CauHinh:
-    """Cau hinh nguoi goi truyen vao; None thi doc tep mac dinh (cho chu ky theo dac ta).
-
-    Day la cho duy nhat trong module goi CauHinh.mac_dinh(): moi lop deu nhan cau hinh qua
-    tham so, de chay voi --cau-hinh khac thi thong ke tinh theo dung cau hinh dang chay.
-    """
-    return CauHinh.mac_dinh() if cau_hinh is None else cau_hinh
-
-
 class ThongKeLamSach:
     """Bon bo dem khuyet tat da xu ly, cong don qua cac buoc.
 
@@ -75,7 +66,7 @@ class ThongKeLamSach:
 
     @classmethod
     def tu_hai_bang(cls, truoc: pd.DataFrame, sau: pd.DataFrame,
-                    cau_hinh: CauHinh | None = None) -> "ThongKeLamSach":
+                    cau_hinh: CauHinh) -> "ThongKeLamSach":
         """Dem so o hoac so dong da xu ly cho tung loai khuyet tat.
 
         Cach A (muc 10): lam sach lai `truoc` bang chinh BoLamSach de bo dem khop tuyet doi
@@ -84,7 +75,7 @@ class ThongKeLamSach:
         Tham so:
             truoc: bang truoc lam sach.
             sau: bang sau lam sach.
-            cau_hinh: cau hinh da dung de lam sach; None thi doc tep mac dinh.
+            cau_hinh: cau hinh da dung de lam sach.
 
         Tra ve:
             ThongKeLamSach cua phep lam sach bien truoc thanh sau.
@@ -92,7 +83,7 @@ class ThongKeLamSach:
         Ngoai le:
             BangRongError: khi lam sach lai truoc khong ra dung so dong cua sau.
         """
-        bo = BoLamSach(_cau_hinh_hoac_mac_dinh(cau_hinh))
+        bo = BoLamSach(cau_hinh)
         lai = bo.chay(truoc)
         if len(lai) != len(sau):
             raise BangRongError(f"thong ke lam sach: lam sach lai ra {len(lai)} dong, "
@@ -161,7 +152,8 @@ class BoLamSach:
         if df.empty:
             raise BangRongError("lam sach: bang dau vao rong")
         kiem_tra_cot(df, self._cfg["cot_bat_buoc"]["bang_ghep"], "lam sach")
-        bang = df.copy()
+        # Cac buoc sau chon va bo dong theo nhan chi so, nen nhan khong duoc trung
+        bang = df.reset_index(drop=True)
         self._thong_ke = ThongKeLamSach()
         self._chi_tiet = {}
         self._buoc_nhay = pd.DataFrame(columns=COT_BUOC_NHAY)
@@ -419,12 +411,11 @@ class BoLamSach:
                     int(mat.sum()), len(mat), mat.head(10).to_dict())
 
 
-def lam_sach(df: pd.DataFrame, cau_hinh: CauHinh | None = None) -> pd.DataFrame:
-    """Lam sach bang da ghep.
+def lam_sach(df: pd.DataFrame) -> pd.DataFrame:
+    """Lam sach bang da ghep, theo cau hinh mac dinh (CauHinh.mac_dinh()).
 
     Tham so:
         df: bang do nap_du_lieu tra ve; khong bi sua.
-        cau_hinh: cau hinh dang chay; None thi doc tep mac dinh.
 
     Tra ve:
         Bang moi da sach.
@@ -436,17 +427,15 @@ def lam_sach(df: pd.DataFrame, cau_hinh: CauHinh | None = None) -> pd.DataFrame:
         DanhMucLaError: khi co gia tri danh muc chua co trong anh xa.
         DonViGiaError: khi gia hai nguon lech ca bac don vi.
     """
-    return BoLamSach(_cau_hinh_hoac_mac_dinh(cau_hinh)).chay(df)
+    return BoLamSach(CauHinh.mac_dinh()).chay(df)
 
 
-def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame,
-                      cau_hinh: CauHinh | None = None) -> dict[str, int]:
+def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
     """Dem khuyet tat da xu ly giua bang truoc va sau lam sach.
 
     Tham so:
         truoc: bang truoc lam sach.
-        sau: bang sau lam sach.
-        cau_hinh: cau hinh da dung de lam sach; None thi doc tep mac dinh.
+        sau: bang sau lam sach, lam bang cau hinh mac dinh (CauHinh.mac_dinh()).
 
     Tra ve:
         Tu dien dung 4 khoa gia_tri_thieu, ban_ghi_trung, kieu_sai, danh_muc_chuan_hoa.
@@ -454,4 +443,4 @@ def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame,
     Ngoai le:
         BangRongError: khi truoc rong, hoac sau khong phai ket qua lam sach cua truoc.
     """
-    return ThongKeLamSach.tu_hai_bang(truoc, sau, cau_hinh).thanh_dict()
+    return ThongKeLamSach.tu_hai_bang(truoc, sau, CauHinh.mac_dinh()).thanh_dict()

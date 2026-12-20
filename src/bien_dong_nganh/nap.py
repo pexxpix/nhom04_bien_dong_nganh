@@ -633,13 +633,12 @@ class BoNapDuLieu:
         return bang.drop(columns="_merge")
 
 
-def nap_du_lieu(duong_dan: str | Path, cau_hinh: CauHinh | None = None) -> pd.DataFrame:
+def nap_du_lieu(duong_dan: str | Path) -> pd.DataFrame:
     """Doc va ghep cac nguon trong thu muc du lieu.
 
     Tham so:
         duong_dan: thu muc du lieu, vd data/ hoac data/raw/; cac thu muc con lay tu muc
-            thu_muc_con cua cau hinh.
-        cau_hinh: cau hinh dang chay; bo trong thi doc tep mac dinh (CauHinh.mac_dinh()).
+            thu_muc_con cua cau hinh mac dinh (CauHinh.mac_dinh()).
 
     Tra ve:
         Bang gia hai nguon da ghep thong tin doanh nghiep, chua lam sach, chua bo trung.
@@ -649,6 +648,4 @@ def nap_du_lieu(duong_dan: str | Path, cau_hinh: CauHinh | None = None) -> pd.Da
         ThieuCotError: khi mot nguon thieu cot bat buoc.
         KhoaTrungError: khi bang doanh nghiep trung ma.
     """
-    if cau_hinh is None:
-        cau_hinh = CauHinh.mac_dinh()
-    return BoNapDuLieu.tu_thu_muc(Path(duong_dan), cau_hinh).ghep()
+    return BoNapDuLieu.tu_thu_muc(Path(duong_dan), CauHinh.mac_dinh()).ghep()

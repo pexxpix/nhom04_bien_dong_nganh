@@ -69,6 +69,19 @@ def test_lam_sach_khong_sua_df_dau_vao(bang_ghep):
     pd.testing.assert_frame_equal(lan_1, lan_2)
 
 
+def test_lam_sach_chi_so_trung(bang_ghep):
+    # Noi tung nguon quen ignore_index: chi so lap lai. Bo dong theo nhan khong duoc keo theo
+    # dong khac cung nhan.
+    tung_nguon = [bang_ghep[bang_ghep["nguon"] == nguon].reset_index(drop=True)
+                  for nguon in bang_ghep["nguon"].unique()]
+    noi = pd.concat(tung_nguon)
+    toan_0 = bang_ghep.set_axis([0] * len(bang_ghep), axis=0)
+    mong_doi = lam_sach(bang_ghep)
+    for bang in (noi, toan_0):
+        assert len(bang) == 47 and bang.index.has_duplicates
+        pd.testing.assert_frame_equal(lam_sach(bang), mong_doi)
+
+
 def test_thong_ke_lam_sach_khop_so_tinh_tay(bang_ghep):
     # So tinh tay tu tests/du_lieu_mau/README.md, theo quy tac dem da chon (muc 10)
     mong_doi = {"gia_tri_thieu": 13, "ban_ghi_trung": 16, "kieu_sai": 68,
@@ -185,6 +198,7 @@ def test_lam_sach_dung_cau_hinh_truyen_vao(bang_ghep, tmp_path, monkeypatch):
     import yaml
 
     from bien_dong_nganh.cau_hinh import CauHinh
+    from bien_dong_nganh.lam_sach import BoLamSach, ThongKeLamSach
     du_lieu = yaml.safe_load((CauHinh.GOC_KHO / "cau_hinh.yaml").read_text(encoding="utf-8"))
     du_lieu["nhan_chua_phan_loai"] = "Nhan thu"
     tep = tmp_path / "khac.yaml"
@@ -194,6 +208,6 @@ def test_lam_sach_dung_cau_hinh_truyen_vao(bang_ghep, tmp_path, monkeypatch):
     def cam_goi():
         raise AssertionError("khong duoc goi CauHinh.mac_dinh() khi da truyen cau hinh")
     monkeypatch.setattr(CauHinh, "mac_dinh", cam_goi)
-    sach = lam_sach(bang_ghep, cfg)
+    sach = BoLamSach(cfg).chay(bang_ghep)
     assert set(sach.loc[sach["ma_ck"] == "CCC", "nganh"]) == {"Nhan thu"}
-    assert thong_ke_lam_sach(bang_ghep, sach, cfg)["gia_tri_thieu"] == 13
+    assert ThongKeLamSach.tu_hai_bang(bang_ghep, sach, cfg)["gia_tri_thieu"] == 13
