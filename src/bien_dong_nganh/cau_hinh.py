@@ -148,11 +148,11 @@ class CauHinh:
 
     @classmethod
     def mac_dinh(cls) -> "CauHinh":
-        """Cau hinh doc tu tep mac dinh, chi dung khi nguoi goi khong truyen cau hinh.
+        """Cau hinh doc tu tep mac dinh, dung cho sau ham cong khai.
 
         Cac lop deu nhan cau hinh qua tham so; chay.py doc cau hinh mot lan roi truyen
-        tuong minh. Ham nay chi con la gia tri mac dinh cho cac ham cong khai theo dac ta
-        (nap_du_lieu, lam_sach, tong_hop, ...) khi goi khong co tham so cau_hinh.
+        tuong minh. Cac ham cong khai (nap_du_lieu, lam_sach, tong_hop, ...) giu dung chu ky
+        cua dac ta nen khong co tham so cau_hinh: chung doc cau hinh qua ham nay.
 
         Tra ve:
             CauHinh doc tu tep mac dinh.

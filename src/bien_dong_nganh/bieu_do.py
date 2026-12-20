@@ -531,14 +531,12 @@ class VeKhuyetTat(BoVe):
         return [self.ve_ty_le_khuyet_tat()]
 
 
-def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path,
-               cau_hinh: CauHinh | None = None) -> list[Path]:
-    """Ve cac bieu do tra loi cau hoi.
+def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
+    """Ve cac bieu do tra loi cau hoi, theo cau hinh mac dinh.
 
     Tham so:
         df: bang du lieu da lam sach.
         thu_muc_ra: thu muc luu PNG; chi ghi vao day.
-        cau_hinh: cau hinh dang chay; None thi dung CauHinh.mac_dinh().
 
     Tra ve:
         Danh sach duong dan cac tep PNG vua luu.
@@ -548,5 +546,5 @@ def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path,
         ThieuCotError: khi df thieu cot bat buoc.
         CotToanNaError: khi cot gia dong cua toan gia tri thieu.
     """
-    cfg = cau_hinh if cau_hinh is not None else CauHinh.mac_dinh()
+    cfg = CauHinh.mac_dinh()
     return VeBieuDo(PhanTichNganh.tu_cau_hinh(df, cfg), thu_muc_ra, cfg).ve_tat_ca()

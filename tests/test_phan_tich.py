@@ -200,17 +200,20 @@ def test_voi_cau_hinh_giong_dung_lai_tu_dau(bang_sach, du_lieu_cau_hinh):
         assert moi.tra_loi() == tu_dau.tra_loi(), thay_doi
         # moi._bang co them cot chi bao cu (vd rsi_14 canh rsi_21): so tren cot cua tu_dau
         pd.testing.assert_frame_equal(moi._bang[tu_dau._bang.columns], tu_dau._bang)
-    assert goc.tra_loi() == tra_loi_cau_hoi(bang_sach, cfg)  # ban goc khong bi doi
+    # ban goc khong bi doi
+    assert goc.tra_loi() == PhanTichNganh.tu_cau_hinh(bang_sach, cfg).tra_loi()
 
 
-def test_ham_cong_khai_nhan_cau_hinh(bang_sach, du_lieu_cau_hinh):
+def test_ham_cong_khai_theo_cau_hinh_mac_dinh(bang_sach, du_lieu_cau_hinh, dung_cau_hinh):
+    goc = tra_loi_cau_hoi(bang_sach)
     du_lieu_cau_hinh["phan_tich"]["nguong_rsi"] = 95
-    cfg = CauHinh(du_lieu_cau_hinh)
-    kq = tra_loi_cau_hoi(bang_sach, cfg)
-    assert kq["nang_hang_ty_le_phien_qua_mua_phan_tram"] < tra_loi_cau_hoi(bang_sach)[
+    dung_cau_hinh(du_lieu_cau_hinh)
+    kq = tra_loi_cau_hoi(bang_sach)
+    assert kq["nang_hang_ty_le_phien_qua_mua_phan_tram"] < goc[
         "nang_hang_ty_le_phien_qua_mua_phan_tram"]
     du_lieu_cau_hinh["phan_tich"]["giai_doan"].append(["them", "2026-10-01", "2026-10-30"])
-    bang = tong_hop(bang_sach, ["giai_doan"], CauHinh(du_lieu_cau_hinh))
+    dung_cau_hinh(du_lieu_cau_hinh)
+    bang = tong_hop(bang_sach, ["giai_doan"])
     assert "them" in set(bang["giai_doan"])
 
 

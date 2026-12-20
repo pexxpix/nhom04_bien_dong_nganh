@@ -73,7 +73,7 @@ VNDirect là nguồn thứ hai để đối chiếu từng phiên trùng (359.34
 
 ### Giấy phép và cách dùng
 
-CafeF cho tải miễn phí, không công bố giấy phép dữ liệu và ghi số liệu "có giá trị tham khảo"; VNDirect và HOSE là API công khai, không có điều khoản sử dụng riêng. Nhóm chỉ dùng cho học tập, ghi nguồn đầy đủ, không phân phối lại ngoài bài nộp. `data/raw/` và `data/external/` nằm sẵn trong kho GitHub; `data/interim/` và `data/processed/` hiện cũng có trong kho, dù `chay.py` sinh lại được. `data/raw/CACH_LAY_DU_LIEU.md` ghi cách lấy, kích thước và SHA-256 của từng tệp.
+CafeF cho tải miễn phí, không công bố giấy phép dữ liệu và ghi số liệu "có giá trị tham khảo"; VNDirect và HOSE là API công khai, không có điều khoản sử dụng riêng. Nhóm chỉ dùng cho học tập, ghi nguồn đầy đủ, không phân phối lại ngoài bài nộp. `data/raw/` và `data/external/` nằm sẵn trong kho GitHub; `data/interim/` và `data/processed/` không có trong kho vì `chay.py` sinh lại được. `data/raw/CACH_LAY_DU_LIEU.md` ghi cách lấy, kích thước và SHA-256 của từng tệp.
 
 ### Kiểm dữ liệu giống nhau trên mọi máy
 
@@ -112,7 +112,7 @@ pip install -r requirements.txt
 
 ### 2. Dữ liệu thô
 
-`data/raw/` và `data/external/` nằm sẵn trong kho (giảng viên cho đưa lên GitHub ngày 18/12/2026), nên `git clone` ở trên là đã đủ dữ liệu, không cần mạng. `data/interim/` và `data/processed/` hiện cũng có trong kho; chạy `chay.py` thì hai thư mục này được sinh lại. `.gitattributes` đánh dấu `data/raw/` và `data/external/` là `-text` để Git không đổi ký tự xuống dòng khi checkout trên Windows, nhờ vậy SHA-256 không đổi.
+`data/raw/` và `data/external/` nằm sẵn trong kho (giảng viên cho đưa lên GitHub ngày 18/12/2026), nên `git clone` ở trên là đã đủ dữ liệu, không cần mạng. `data/interim/` và `data/processed/` trong kho chỉ có `.gitkeep`; chạy `chay.py` thì tệp trong hai thư mục này được sinh lại. `.gitattributes` đánh dấu `data/raw/` và `data/external/` là `-text` để Git không đổi ký tự xuống dòng khi checkout trên Windows, nhờ vậy SHA-256 không đổi.
 
 | Phần | Nằm ở | Nguồn |
 |---|---|---|
@@ -156,8 +156,8 @@ nhom04_bien_dong_nganh/
 |   |   |-- vndirect/<MA>_trang<NNN>.json                       (bộ đệm API, 434 tệp)
 |   |   `-- doanh_nghiep/nhom_nganh.json, nganh_<id>_trang<NNN>.json   (bộ đệm API, 17 tệp)
 |   |-- external/.gitkeep          (không dùng; .gitkeep giữ thư mục trên GitHub)
-|   |-- interim/bang_ghep.parquet   (sinh từ mã, bước nap)
-|   `-- processed/bang_sach.parquet (sinh từ mã, bước lam-sach)
+|   |-- interim/bang_ghep.parquet   (sinh từ mã, bước nap; không lên GitHub)
+|   `-- processed/bang_sach.parquet (sinh từ mã, bước lam-sach; không lên GitHub)
 |-- src/bien_dong_nganh/
 |   |-- __init__.py  cau_hinh.py  lop_co_so.py  nap.py  lam_sach.py  phan_tich.py  bieu_do.py
 |-- tests/
@@ -296,6 +296,6 @@ Vế (2) phụ thuộc vào cách tính: theo trung vị thì Công nghệ thôn
 | Hệ điều hành đã chạy thử | Windows 11 Home 64-bit |
 | Dựng lại từ `requirements.txt` (thư mục chép mới, `.venv` mới, chặn mạng khi chạy) | 19/12/2026, trên cùng máy: mọi test qua, `tat-ca` thoát mã 0, bảng và hình trùng từng byte với `ket_qua/` của nhóm |
 | Thư viện | `requirements.txt` là kết quả `pip freeze` trong `.venv` sạch, ghim đủ 47 gói gồm cả phụ thuộc gián tiếp (pillow, contourpy, fonttools, urllib3, certifi, python-dateutil...). Tám thư viện trực tiếp: pandas 3.1.1, numpy 2.5.4, pyarrow 26.0.1, PyYAML 6.0.4, requests 2.34.2, matplotlib 3.11.2, pytest 9.2.0; ipykernel 7.4.0 chỉ để chạy notebook, không được import trong `src/` hay `chay.py` |
-| Kiểm thử | `pytest -q`: 83 test qua (kể cả một test chạy đủ bốn bước và ghi `tom_tat.json` trên dữ liệu mẫu), dưới một phút, không cần mạng, không cần `data/` |
+| Kiểm thử | `pytest -q`: 84 test qua (kể cả một test chạy đủ bốn bước và ghi `tom_tat.json` trên dữ liệu mẫu), dưới một phút, không cần mạng, không cần `data/` |
 | Thời gian `--giai-doan tat-ca` | Khoảng 30 giây khi máy rảnh; đo ngày 18/12/2026 lúc máy đang chạy nhiều chương trình khác thì dưới 2 phút (giới hạn của đề là 5 phút). Số giây của lần chạy cuối ghi ở khoá `thoi_gian_chay_giay` trong `tom_tat.json` |
 | Mạng | Không cần khi bộ đệm API và tệp CafeF đã có trong `data/raw/` |

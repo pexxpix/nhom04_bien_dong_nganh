@@ -648,14 +648,12 @@ class PhanTichDoNhay:
         return pd.DataFrame.from_dict(cac_dong, orient="index").rename_axis("phuong_an")
 
 
-def tong_hop(df: pd.DataFrame, theo: list[str],
-             cau_hinh: CauHinh | None = None) -> pd.DataFrame:
-    """Tong hop so lieu theo cac cot duoc chi dinh.
+def tong_hop(df: pd.DataFrame, theo: list[str]) -> pd.DataFrame:
+    """Tong hop so lieu theo cac cot duoc chi dinh, theo cau hinh mac dinh.
 
     Tham so:
         df: bang du lieu da lam sach.
         theo: danh sach ten cot dung de nhom.
-        cau_hinh: cau hinh dang chay; None thi doc CauHinh.mac_dinh().
 
     Tra ve:
         Bang moi, moi dong la mot nhom, kem cac cot thong ke mo ta.
@@ -664,16 +662,14 @@ def tong_hop(df: pd.DataFrame, theo: list[str],
         BangRongError: khi df rong.
         ThieuCotError: khi `theo` rong hoac co ten cot khong nam trong df.
     """
-    cfg = cau_hinh if cau_hinh is not None else CauHinh.mac_dinh()
-    return PhanTichNganh.tu_cau_hinh(df, cfg).tong_hop(theo)
+    return PhanTichNganh.tu_cau_hinh(df, CauHinh.mac_dinh()).tong_hop(theo)
 
 
-def tra_loi_cau_hoi(df: pd.DataFrame, cau_hinh: CauHinh | None = None) -> dict[str, object]:
-    """Tra loi ba ve cua cau hoi phan tich.
+def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
+    """Tra loi ba ve cua cau hoi phan tich, theo cau hinh mac dinh.
 
     Tham so:
         df: bang du lieu da lam sach.
-        cau_hinh: cau hinh dang chay; None thi doc CauHinh.mac_dinh().
 
     Tra ve:
         Tu dien cac con so tra loi, dung lam khoa ket_qua cua tom_tat.json.
@@ -683,5 +679,4 @@ def tra_loi_cau_hoi(df: pd.DataFrame, cau_hinh: CauHinh | None = None) -> dict[s
         ThieuCotError: khi df thieu cot bat buoc.
         CotToanNaError: khi cot gia dong cua toan gia tri thieu.
     """
-    cfg = cau_hinh if cau_hinh is not None else CauHinh.mac_dinh()
-    return PhanTichNganh.tu_cau_hinh(df, cfg).tra_loi()
+    return PhanTichNganh.tu_cau_hinh(df, CauHinh.mac_dinh()).tra_loi()

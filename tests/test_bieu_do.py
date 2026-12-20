@@ -34,9 +34,10 @@ def test_ve_bieu_do_tao_tep_png(bang_sach, tmp_path):
     assert all(p.suffix == ".png" and p.exists() for p in cac_tep)
 
 
-def test_ve_bieu_do_ten_tep_theo_cau_hinh(bang_sach, tmp_path, du_lieu_cau_hinh):
+def test_ve_bieu_do_ten_tep_theo_cau_hinh(bang_sach, tmp_path, du_lieu_cau_hinh, dung_cau_hinh):
     du_lieu_cau_hinh["bieu_do"]["ten_tep"]["h2"] = "giam_khi_soc.png"
-    cac_tep = ve_bieu_do(bang_sach, tmp_path, CauHinh(du_lieu_cau_hinh))
+    dung_cau_hinh(du_lieu_cau_hinh)
+    cac_tep = ve_bieu_do(bang_sach, tmp_path)
     assert "giam_khi_soc.png" in [p.name for p in cac_tep]
     assert not (tmp_path / "h2_giam_khi_soc_thue.png").exists()
 
@@ -95,10 +96,11 @@ def test_ve_bieu_do_h3_h4_theo_cau_hinh(bang_sach, tmp_path, bat_hinh, du_lieu_c
         assert cu not in chu_tren_hinh(h3) + chu_tren_hinh(h4)
 
 
-def test_ve_bieu_do_nhan_cau_hinh_truyen_vao(bang_sach, tmp_path, bat_hinh, du_lieu_cau_hinh):
-    # cau hinh truyen thang vao ve_bieu_do thang cau hinh mac dinh, khong can doi tep
+def test_lop_ve_nhan_cau_hinh_truyen_vao(bang_sach, tmp_path, bat_hinh, du_lieu_cau_hinh):
+    # cau hinh truyen thang vao lop ve thang cau hinh mac dinh, khong can doi tep
     du_lieu_cau_hinh["phan_tich"]["cua_so_truot"] = 20
-    ve_bieu_do(bang_sach, tmp_path, CauHinh(du_lieu_cau_hinh))
+    cfg = CauHinh(du_lieu_cau_hinh)
+    VeBieuDo(PhanTichNganh.tu_cau_hinh(bang_sach, cfg), tmp_path, cfg).ve_tat_ca()
     assert "trượt 20 phiên" in chu_tren_hinh(bat_hinh["h4_bien_dong_truot_su_kien.png"])
 
 
